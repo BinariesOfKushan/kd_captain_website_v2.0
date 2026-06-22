@@ -2,7 +2,7 @@
   "name": "VoltRide — South Kolkata EV Rentals",
   "short_name": "VoltRide",
   "description": "Affordable electric scooty rentals in South Kolkata.",
-  "start_url": "/index.html",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#FAFAFB",
   "theme_color": "#FCC233",
