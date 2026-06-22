@@ -2,6 +2,8 @@
 
 Production-ready static website for **VoltRide**, an affordable electric scooty rental service in South Kolkata.
 
+**Repository:** [github.com/r-swetha1473/EV_RENTAL](https://github.com/r-swetha1473/EV_RENTAL)
+
 ## Project Overview
 
 VoltRide is a lightweight, mobile-first marketing and booking site built with vanilla HTML, CSS, and JavaScript. It showcases fleet options, transparent pricing, service areas, FAQs, and contact information — optimized for fast loading and easy deployment.
@@ -22,7 +24,7 @@ VoltRide is a lightweight, mobile-first marketing and booking site built with va
 ## Folder Structure
 
 ```
-voltride-website/
+EV_RENTAL/
 ├── index.html
 ├── about.html
 ├── fleet.html
@@ -64,13 +66,12 @@ Open `http://localhost:8080` in your browser.
 
 ### GitHub
 
-1. Create a repository named `voltride-website` (or `voltride-south-kolkata`).
-2. Push this project to the `main` branch.
+This project is hosted at `r-swetha1473/EV_RENTAL` on the `main` branch.
 
 ### Vercel
 
 1. Sign in at [vercel.com](https://vercel.com) and click **Add New Project**.
-2. Import the GitHub repository.
+2. Import the GitHub repository **EV_RENTAL**.
 3. Framework preset: **Other** (static site — no build command).
 4. Output directory: `.` (project root).
 5. Deploy.
