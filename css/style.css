@@ -5,6 +5,7 @@
   --color-text: #7B7E99;
   --color-accent: #FCC233;
   --color-accent-dark: #F0B931;
+  --color-accent-text: #8A6200;
   --color-white: #FFFFFF;
   --color-footer: #1D1E2E;
   --color-muted: #A0A2B2;
@@ -87,7 +88,7 @@ ul {
   font-family: var(--font-accent);
   font-size: 25px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   margin-bottom: 0.5rem;
 }
 
@@ -1044,7 +1045,7 @@ ul {
   font-family: var(--font-accent);
   font-size: clamp(20px, 3vw, 25px);
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   margin-bottom: 0.35rem;
 }
 
@@ -1696,7 +1697,7 @@ textarea:focus-visible {
 
 .hero-proof strong,
 .fleet-availability strong {
-  color: var(--color-accent-dark);
+  color: var(--color-accent-text);
 }
 
 .hero__float {
