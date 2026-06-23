@@ -69,26 +69,40 @@
 
   <main id="content">
 
-    <section id="hero" class="hero">
+    <section id="hero" class="hero hero--home">
+      <div class="hero__atmosphere" aria-hidden="true">
+        <span class="hero__blob hero__blob--one"></span>
+        <span class="hero__blob hero__blob--two"></span>
+        <span class="hero__road"></span>
+      </div>
       <div class="container">
         <div class="hero__grid">
           <div class="hero__content">
             <p class="section-label motion-item" data-animation="fadeIn" data-animate-on-load>Ride electric, ride smart!</p>
-            <h1 class="hero__title motion-item" data-animation="fadeIn" data-animate-on-load data-delay="100">Affordable electric scooty rentals in South Kolkata</h1>
-            <p class="hero__text motion-item" data-animation="fadeIn" data-animate-on-load data-delay="200">Skip the traffic. Book a fully charged EV scooty in minutes — perfect for daily commutes, errands, and short trips across South Kolkata.</p>
+            <h1 class="hero__title motion-item" data-animation="fadeIn" data-animate-on-load data-delay="100">Electric scooty rentals made for South Kolkata days</h1>
+            <p class="hero__text motion-item" data-animation="fadeIn" data-animate-on-load data-delay="200">Pick a nearby hub, unlock a fully charged VoltRide, and move through college runs, office commutes, markets, and quick errands without petrol costs.</p>
             <div class="hero__actions motion-item" data-animation="fadeInUp" data-animate-on-load data-delay="300">
-              <a href="#hero" class="btn btn--primary btn--md">Book Now</a>
+              <a href="#booking" class="btn btn--primary btn--md">Start booking</a>
               <a href="pricing.html" class="btn btn--outline btn--md">View Pricing</a>
+            </div>
+            <div class="hero-proof motion-item" data-animation="fadeInUp" data-animate-on-load data-delay="400" aria-label="VoltRide quick facts">
+              <span><strong>6</strong> local hubs</span>
+              <span><strong>100+</strong> EV scooties</span>
+              <span><strong>0</strong> booking fees</span>
             </div>
           </div>
           <div class="hero__visual">
             <svg class="hero__deco motion-item" data-animation="rotateIn" data-animate-on-load viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#FCC233" stroke-width="3" stroke-dasharray="8 8"/></svg>
+            <img class="hero__float hero__float--one" src="assets/images/scooter-lite.svg" alt="" width="120" height="120" aria-hidden="true">
+            <img class="hero__float hero__float--two" src="assets/images/scooter-pro.svg" alt="" width="132" height="132" aria-hidden="true">
+            <span class="hero__chip hero__chip--one">Helmet included</span>
+            <span class="hero__chip hero__chip--two">Battery checked daily</span>
             <div class="hero__visual-frame">
               <img class="hero__visual-main motion-item" data-animation="zoomIn" data-animate-on-load src="assets/images/scooter-city.svg" alt="Electric scooty for urban commuting in South Kolkata" width="400" height="480" fetchpriority="high">
             </div>
           </div>
         </div>
-        <div class="booking-bar motion-item" data-animation="fadeInUp" data-animate-on-load data-delay="400">
+        <div id="booking" class="booking-bar motion-item" data-animation="fadeInUp" data-animate-on-load data-delay="500">
           <form class="booking-bar__form" action="#" method="post">
             <div class="form-group">
               <label for="pickup-area">Pickup Area</label>
@@ -110,7 +124,14 @@
               <input type="date" id="return-date" name="return" required>
             </div>
             <button type="submit" class="btn btn--primary btn--lg">Book Now</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
           </form>
+        </div>
+        <div class="trust-strip motion-item" data-animation="fadeInUp" data-animate-on-load data-delay="500" aria-label="Ride safety and support promises">
+          <span>Women-friendly pickup assistance</span>
+          <span>GPS-ready scooters</span>
+          <span>Real-time hub support</span>
+          <span>Transparent ride pricing</span>
         </div>
       </div>
     </section>
@@ -119,28 +140,28 @@
       <div class="container">
         <div class="stats-grid stats-grid--4 motion-item" data-animation="fadeInUp">
           <div class="stat-item">
-            <h5 class="stat-item__label">Electric Scooties</h5>
+            <p class="stat-item__label">Electric Scooties</p>
             <div class="stat-item__row">
               <span class="stat-item__number" data-counter data-to="100" data-duration="2000">0</span>
               <span class="stat-item__plus">+</span>
             </div>
           </div>
           <div class="stat-item">
-            <h5 class="stat-item__label">Happy Riders</h5>
+            <p class="stat-item__label">Happy Riders</p>
             <div class="stat-item__row">
               <span class="stat-item__number" data-counter data-to="1500" data-duration="2000">0</span>
               <span class="stat-item__plus">+</span>
             </div>
           </div>
           <div class="stat-item">
-            <h5 class="stat-item__label">South Kolkata Hubs</h5>
+            <p class="stat-item__label">South Kolkata Hubs</p>
             <div class="stat-item__row">
               <span class="stat-item__number" data-counter data-to="6" data-duration="2000">0</span>
               <span class="stat-item__plus">+</span>
             </div>
           </div>
           <div class="stat-item">
-            <h5 class="stat-item__label">Online Booking</h5>
+            <p class="stat-item__label">Online Booking</p>
             <div class="stat-item__row">
               <span class="stat-item__number stat-item__number--static">24/7</span>
             </div>
@@ -286,9 +307,27 @@
       <div class="container">
         <header class="section-header motion-item" data-animation="fadeIn">
           <p class="section-label">South Kolkata only</p>
-          <h2 class="section-title">Where we operate</h2>
-          <p class="section-desc">VoltRide serves South Kolkata exclusively — with expanding hub coverage across key localities.</p>
+          <h2 class="section-title">Neighbourhood hubs, not faraway pickup points</h2>
+          <p class="section-desc">VoltRide focuses on a tighter service radius so scooters, support, and battery checks stay close to the riders who need them.</p>
         </header>
+        <div class="service-map motion-item" data-animation="fadeInUp">
+          <div class="service-map__copy">
+            <p class="service-map__eyebrow">Live hub network</p>
+            <h3>Start near metro stops, colleges, markets, and business corridors.</h3>
+            <p>Choose the pickup point that matches your day. Daily and weekly riders can request hub-to-hub returns when slots are available.</p>
+          </div>
+          <div class="service-map__pills" aria-label="Primary VoltRide service areas">
+            <span>Gariahat</span>
+            <span>Jadavpur</span>
+            <span>Tollygunge</span>
+            <span>Behala</span>
+            <span>Kasba</span>
+            <span>Rashbehari</span>
+            <span>Dhakuria</span>
+            <span>Kalighat</span>
+            <span>Kudghat</span>
+          </div>
+        </div>
         <div class="areas-grid">
           <article class="area-card motion-item" data-animation="fadeInUp" data-delay="100"><h3 class="area-card__zone">Jadavpur</h3><p class="area-card__tagline">Student-friendly pickup hub</p><p class="area-card__localities">Jadavpur University, Santoshpur Ave, Baghajatin</p><p class="area-card__meta"><span class="area-card__dot"></span> 2 hubs · 40+ scooties</p></article>
           <article class="area-card motion-item" data-animation="fadeInUp" data-delay="200"><h3 class="area-card__zone">Gariahat</h3><p class="area-card__tagline">Shopping and office district</p><p class="area-card__localities">Gariahat Crossing, Rashbehari, Dhakuria</p><p class="area-card__meta"><span class="area-card__dot"></span> 3 hubs · 55+ scooties</p></article>
@@ -300,12 +339,47 @@
       </div>
     </section>
 
+    <section class="section section--light app-section">
+      <div class="container split-grid">
+        <div class="motion-item" data-animation="fadeInRight">
+          <p class="section-label">Book from your phone</p>
+          <h2 class="section-title">Reserve, ride, and return without counter queues</h2>
+          <p class="section-desc" style="max-width:none;margin-bottom:1.5rem;">VoltRide keeps booking simple for busy city riders: select a hub, choose a plan, upload your licence once, and get confirmation before you arrive.</p>
+          <div class="app-steps" aria-label="Mobile booking steps">
+            <span>1. Pick hub</span>
+            <span>2. Choose plan</span>
+            <span>3. Collect EV</span>
+          </div>
+          <a href="#booking" class="btn btn--primary btn--md">Reserve a scooty</a>
+        </div>
+        <div class="app-card motion-item" data-animation="fadeInLeft">
+          <span class="app-card__badge">VoltRide web booking</span>
+          <img src="assets/images/scooter-classic.svg" alt="VoltRide electric scooty booking illustration" width="320" height="320" loading="lazy">
+          <div class="app-card__panel">
+            <strong>Daily Pass</strong>
+            <span>Gariahat Hub · 8:30 AM pickup</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="testimonials" class="section section--light">
       <div class="container">
         <header class="section-header motion-item" data-animation="fadeIn">
           <p class="section-label">Rider stories</p>
-          <h2 class="section-title">What South Kolkata riders say</h2>
+          <h2 class="section-title">Riders choose VoltRide for everyday reliability</h2>
         </header>
+        <article class="testimonial-feature motion-item" data-animation="fadeInUp">
+          <div>
+            <p class="testimonial-feature__label">Featured commute</p>
+            <blockquote>“My morning route changes between Jadavpur, Rashbehari, and Kasba. A nearby charged scooty makes the day predictable.”</blockquote>
+            <p class="testimonial-feature__author">Moumita R. · Product designer, Dhakuria</p>
+          </div>
+          <div class="testimonial-feature__stats">
+            <span><strong>32 min</strong> average saved weekly</span>
+            <span><strong>4.8/5</strong> rider satisfaction</span>
+          </div>
+        </article>
         <div class="testimonials-grid">
           <article class="testimonial-card motion-item" data-animation="fadeInUp" data-delay="100">
             <div class="testimonial-card__stars"><img src="assets/icons/icon-stars.svg" alt="5 stars" width="88" height="16"></div>
@@ -326,11 +400,30 @@
       </div>
     </section>
 
-    <section class="cta-banner">
+    <section class="section section--white business-section">
+      <div class="container">
+        <header class="section-header motion-item" data-animation="fadeIn">
+          <p class="section-label">Business rides</p>
+          <h2 class="section-title">Fleet support for teams, campuses, and local partners</h2>
+          <p class="section-desc">Set up recurring EV access for field teams, student groups, delivery pilots, or neighbourhood partnerships.</p>
+        </header>
+        <div class="business-grid">
+          <article class="business-card motion-item" data-animation="fadeInUp" data-delay="100"><span>01</span><h3>Corporate commute blocks</h3><p>Reserved daily inventory for office and field staff moving across South Kolkata.</p></article>
+          <article class="business-card motion-item" data-animation="fadeInUp" data-delay="200"><span>02</span><h3>Campus mobility desks</h3><p>Student-friendly plans, licence checks, helmets, and pickup windows near colleges.</p></article>
+          <article class="business-card motion-item" data-animation="fadeInUp" data-delay="300"><span>03</span><h3>Local hub partnerships</h3><p>Talk to us about safe parking, charging access, and neighbourhood expansion.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner cta-banner--rich">
       <div class="container motion-item" data-animation="fadeInDown">
-        <h2 class="cta-banner__title">Call us today for booking your next ride</h2>
-        <p class="cta-banner__text">Affordable electric scooty rentals across South Kolkata. Book online or speak to our team for fleet and corporate plans.</p>
-        <a href="contact.html" class="btn btn--primary btn--md">Contact Us</a>
+        <p class="section-label">Ready when you are</p>
+        <h2 class="cta-banner__title">Plan your next clean ride in under a minute</h2>
+        <p class="cta-banner__text">Book online for personal trips or contact us for team, campus, and partnership plans across South Kolkata.</p>
+        <div class="cta-banner__actions">
+          <a href="#booking" class="btn btn--primary btn--md">Book a ride</a>
+          <a href="contact.html" class="btn btn--outline-light btn--md">Talk to VoltRide</a>
+        </div>
       </div>
     </section>
 
@@ -347,17 +440,11 @@
         </div>
         <div><h3 class="site-footer__title">Quick Links</h3><ul class="site-footer__links"><li><a href="about.html">About</a></li><li><a href="fleet.html">Our Fleet</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="#areas">Service Areas</a></li></ul></div>
         <div><h3 class="site-footer__title">Service Areas</h3><ul class="site-footer__links"><li><a href="#areas">Jadavpur</a></li><li><a href="#areas">Gariahat</a></li><li><a href="#areas">Behala</a></li><li><a href="#areas">Kasba</a></li><li><a href="#areas">Tollygunge</a></li></ul></div>
-        <div><h3 class="site-footer__title">Support</h3><ul class="site-footer__links"><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms &amp; Conditions</a></li></ul></div>
-        <div><h3 class="site-footer__title">Ride Updates</h3><p class="site-footer__note">Get offers and new hub alerts for South Kolkata.</p><form class="site-footer__newsletter" action="#" method="post"><input type="email" name="email" required placeholder="Your email" aria-label="Email"><button type="submit" class="btn btn--primary btn--sm">Subscribe</button></form></div>
+        <div><h3 class="site-footer__title">Support</h3><ul class="site-footer__links"><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="#areas">Service Areas</a></li><li><a href="contact.html">Business Enquiries</a></li></ul></div>
+        <div><h3 class="site-footer__title">Ride Updates</h3><p class="site-footer__note">Get offers and new hub alerts for South Kolkata.</p><form class="site-footer__newsletter" action="#" method="post"><input type="email" name="email" required placeholder="Your email" aria-label="Email"><button type="submit" class="btn btn--primary btn--sm">Subscribe</button><p class="form-status" role="status" aria-live="polite"></p></form></div>
       </div>
       <div class="site-footer__bottom">
         <p>© <span class="js-current-year"></span> VoltRide — South Kolkata Electric Scooty Rentals. All rights reserved.</p>
-        <div class="site-footer__social">
-          <a href="#" aria-label="Facebook"><img src="assets/icons/social-facebook.svg" alt="" width="16" height="16"></a>
-          <a href="#" aria-label="Instagram"><img src="assets/icons/social-instagram.svg" alt="" width="16" height="16"></a>
-          <a href="#" aria-label="Twitter"><img src="assets/icons/social-twitter.svg" alt="" width="16" height="16"></a>
-          <a href="#" aria-label="YouTube"><img src="assets/icons/social-youtube.svg" alt="" width="16" height="16"></a>
-        </div>
       </div>
     </div>
   </footer>

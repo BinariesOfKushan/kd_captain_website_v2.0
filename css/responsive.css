@@ -18,6 +18,10 @@
   .features-grid { grid-template-columns: repeat(2, 1fr); }
   .steps-grid { grid-template-columns: repeat(2, 1fr); }
   .fleet-grid, .pricing-grid, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--4 { grid-template-columns: repeat(2, 1fr); }
+  .service-map, .testimonial-feature { grid-template-columns: 1fr; }
+  .service-map__pills { justify-content: flex-start; }
+  .business-grid, .timeline-grid, .fit-grid, .pricing-faq__grid { grid-template-columns: 1fr 1fr; }
+  .inclusions-grid { grid-template-columns: repeat(2, 1fr); }
   .site-footer__grid--5 { grid-template-columns: repeat(2, 1fr); }
   .faq-grid, .contact-grid, .split-grid { grid-template-columns: 1fr; }
   .faq-visual { order: -1; max-width: 400px; margin-inline: auto; }
@@ -101,6 +105,25 @@
     margin: 1.5rem auto 0;
   }
 
+  .hero-proof,
+  .trust-strip,
+  .pricing-assurance,
+  .fleet-availability {
+    justify-content: center;
+  }
+
+  .hero__float {
+    width: 84px;
+  }
+
+  .hero__float--two {
+    width: 92px;
+  }
+
+  .hero__chip {
+    font-size: 10px;
+  }
+
   .hero__deco {
     width: 72px;
     top: -5%;
@@ -127,7 +150,34 @@
 
   .booking-bar { margin-bottom: 0; padding: 1.25rem; }
   .booking-bar__form { grid-template-columns: 1fr; }
-  .features-grid, .steps-grid, .fleet-grid, .pricing-grid, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--4 { grid-template-columns: 1fr; }
+  .service-map {
+    padding: 1.25rem;
+  }
+  .service-map__pills,
+  .app-steps {
+    gap: 0.5rem;
+  }
+  .service-map__pills span,
+  .app-steps span {
+    font-size: 13px;
+    padding: 0.55rem 0.8rem;
+  }
+  .app-card {
+    min-height: 300px;
+  }
+  .app-card__panel {
+    left: 1rem;
+    right: 1rem;
+  }
+  .testimonial-feature,
+  .business-card,
+  .timeline-card,
+  .fit-card,
+  .inclusion-card,
+  .pricing-faq__item {
+    padding: 1.25rem;
+  }
+  .features-grid, .steps-grid, .fleet-grid, .pricing-grid, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--4, .business-grid, .timeline-grid, .fit-grid, .inclusions-grid, .pricing-faq__grid { grid-template-columns: 1fr; }
   .site-footer__grid--5 { grid-template-columns: 1fr; }
   .contact-form__grid { grid-template-columns: 1fr; }
   .site-footer__grid { grid-template-columns: 1fr; }
