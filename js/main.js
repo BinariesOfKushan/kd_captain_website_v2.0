@@ -170,11 +170,17 @@
   );
 
   /* ── Forms ── */
+  function setFormStatus(form, message) {
+    var status = form.querySelector(".form-status");
+    if (!status) return;
+    status.textContent = message;
+  }
+
   var bookingForm = document.querySelector(".booking-bar__form");
   if (bookingForm) {
     bookingForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      alert("Booking request received! Our team will confirm your scooty shortly.");
+      setFormStatus(bookingForm, "Booking request received. Our hub team will confirm your scooty shortly.");
     });
   }
 
@@ -182,7 +188,7 @@
   if (contactForm) {
     contactForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      alert("Thank you! We will get back to you within 24 hours.");
+      setFormStatus(contactForm, "Thank you. VoltRide will get back to you within 24 hours.");
       contactForm.reset();
     });
   }
@@ -191,7 +197,7 @@
   if (newsletterForm) {
     newsletterForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      alert("Subscribed! Ride updates coming your way.");
+      setFormStatus(newsletterForm, "Subscribed. Ride updates are coming your way.");
       newsletterForm.reset();
     });
   }
