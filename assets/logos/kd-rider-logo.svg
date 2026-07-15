@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 56" fill="none" role="img" aria-label="KD Rider">
+  <defs>
+    <linearGradient id="kd-speed" x1="0" y1="28" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCC233" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FCC233" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FCC233"/>
+    </linearGradient>
+  </defs>
+  <!-- Speed streaks -->
+  <path d="M0 20h20M2 28h24M4 36h16" stroke="url(#kd-speed)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M6 24h10M8 32h8" stroke="#FCC233" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+  <!-- Wheel mark -->
+  <circle cx="36" cy="28" r="20" stroke="#26273C" stroke-width="3.5" fill="#FFFFFF"/>
+  <circle cx="36" cy="28" r="14" stroke="#E8E8ED" stroke-width="1.5" fill="none"/>
+  <circle cx="36" cy="28" r="6" fill="#FCC233"/>
+  <path d="M36 10v8M36 38v8M20 28h8M44 28h8M24.5 16.5l5.7 5.7M42.8 34.8l5.7 5.7M24.5 39.5l5.7-5.7M42.8 21.2l5.7-5.7" stroke="#26273C" stroke-width="2" stroke-linecap="round"/>
+  <!-- Scooter motion arc -->
+  <path d="M52 18c8 3 14 10 14 18" stroke="#FCC233" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- Wordmark -->
+  <text x="68" y="35" font-family="Kumbh Sans, system-ui, sans-serif" font-size="30" font-weight="800" fill="#26273C" letter-spacing="-0.5">KD</text>
+  <text x="112" y="35" font-family="Kumbh Sans, system-ui, sans-serif" font-size="30" font-weight="800" fill="#FCC233" letter-spacing="-0.5">Rider</text>
+  <text x="68" y="50" font-family="Kumbh Sans, system-ui, sans-serif" font-size="9" font-weight="600" fill="#7B7E99" letter-spacing="2.4">KOLKATA EV RENTALS</text>
+</svg>

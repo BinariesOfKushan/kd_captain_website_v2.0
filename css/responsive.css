@@ -17,8 +17,13 @@
   .booking-bar__form .btn--lg { grid-column: 1 / -1; }
   .features-grid { grid-template-columns: repeat(2, 1fr); }
   .steps-grid { grid-template-columns: repeat(2, 1fr); }
-  .fleet-grid, .pricing-grid, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--4 { grid-template-columns: repeat(2, 1fr); }
-  .site-footer__grid--5 { grid-template-columns: repeat(2, 1fr); }
+  .fleet-grid, .pricing-grid, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--3, .stats-grid--4 { grid-template-columns: repeat(2, 1fr); }
+  .steps-grid--3, .pricing-grid--4 { grid-template-columns: repeat(2, 1fr); }
+  .why-choose-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-perks { grid-template-columns: repeat(2, 1fr); }
+  .contact-action-cards { grid-template-columns: repeat(2, 1fr); }
+  .site-footer__grid--3 { grid-template-columns: repeat(2, 1fr); }
+  .site-footer__grid--3 .site-footer__col--about { grid-column: 1 / -1; }
   .faq-grid, .contact-grid, .split-grid { grid-template-columns: 1fr; }
   .faq-visual { order: -1; max-width: 400px; margin-inline: auto; }
   .site-footer__grid { grid-template-columns: repeat(2, 1fr); }
@@ -47,6 +52,8 @@
   .site-nav__link { width: 100%; padding: 0.85rem 0; border-bottom: 1px solid var(--color-border); }
   .site-header__cta { display: none; }
   .nav-toggle { display: flex; z-index: 999; }
+  .site-logo img { max-width: 155px; height: auto; }
+  .site-footer__logo img { max-width: 175px; }
 
   .nav-overlay {
     display: block;
@@ -127,8 +134,15 @@
 
   .booking-bar { margin-bottom: 0; padding: 1.25rem; }
   .booking-bar__form { grid-template-columns: 1fr; }
-  .features-grid, .steps-grid, .fleet-grid, .pricing-grid, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--4 { grid-template-columns: 1fr; }
+  .features-grid, .steps-grid, .steps-grid--3, .fleet-grid, .pricing-grid, .pricing-grid--4, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--3, .stats-grid--4, .why-choose-grid { grid-template-columns: 1fr; }
+  .pricing-perks { grid-template-columns: 1fr; padding: 1.25rem; }
+  .contact-action-cards { grid-template-columns: 1fr; }
   .site-footer__grid--5 { grid-template-columns: 1fr; }
+  .site-footer__grid--3 {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    text-align: left;
+  }
   .contact-form__grid { grid-template-columns: 1fr; }
   .site-footer__grid { grid-template-columns: 1fr; }
   .site-footer__bottom { flex-direction: column; text-align: center; }

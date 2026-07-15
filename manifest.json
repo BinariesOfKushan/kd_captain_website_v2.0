@@ -1,14 +1,14 @@
 {
-  "name": "VoltRide — South Kolkata EV Rentals",
-  "short_name": "VoltRide",
-  "description": "Affordable electric scooty rentals in South Kolkata.",
+  "name": "KD Rider — Kolkata EV Rentals",
+  "short_name": "KD Rider",
+  "description": "Affordable electric and petrol scooty rentals in Kolkata.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAFAFB",
   "theme_color": "#FCC233",
   "icons": [
     {
-      "src": "assets/logos/voltride-logo.svg",
+      "src": "assets/logos/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
