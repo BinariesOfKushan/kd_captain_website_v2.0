@@ -11,7 +11,7 @@ KD Rider is a lightweight, mobile-first marketing and booking site built with va
 ## Features
 
 - **7-page static site** — Home, About, Fleet, Pricing, FAQ, Contact, Admin
-- **Dynamic pricing** — Prices loaded from `pricing.json` via `/api/pricing` on Vercel
+- **Dynamic pricing** — Prices loaded live from [Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vTmzsBHDDoZuh7eqJZD4tr2ewFEKGm6bQgJlntOR1P4SNMQ7crHz2_i5Hjro8n7wtJHbldcEdQzhix_/pubhtml?gid=0&single=true) — no redeploy needed
 - **Admin panel** — Update monthly, weekly, daily, and 2-hour prices without a database
 - **Electric & petrol fleet** — Separate categories for EV and petrol scooters
 - **Mobile navigation** — Sticky header, overlay menu, floating CTA
@@ -32,9 +32,12 @@ EV_RENTAL/
 ├── faq.html
 ├── contact.html
 ├── admin.html
-├── pricing.json
+├── google-apps-script/
+│   └── pricing-api.gs      # Apps Script for sheet read/write
+├── docs/
+│   └── GOOGLE_SHEETS_SETUP.md
 ├── api/
-│   └── pricing.js          # Vercel serverless GET/POST
+│   └── pricing.js          # Proxies Google Sheets API
 ├── css/
 │   ├── style.css
 │   └── responsive.css
@@ -56,22 +59,21 @@ EV_RENTAL/
 
 ## Pricing Management
 
-Default prices are stored in `pricing.json`:
+Pricing lives in **Google Sheets** — no `pricing.json`, no database, no redeploy after setup.
 
-```json
-{
-  "monthly": 6500,
-  "weekly": 2500,
-  "daily": 299,
-  "shortRide": 150
-}
-```
+| Action | How |
+|--------|-----|
+| **Website reads prices** | Published CSV (`js/pricing.js`) — auto-refresh every 5 min |
+| **Admin saves prices** | `POST /api/pricing` → Google Apps Script → writes sheet |
+| **Fallback** | Built-in defaults if sheet is down + warning in admin |
 
-1. Open `/admin.html` in your browser.
-2. Enter the admin password (default: `kdrider2026`).
-3. Update prices and save — the site reflects changes immediately.
+**Setup guide:** [docs/GOOGLE_SHEETS_SETUP.md](docs/GOOGLE_SHEETS_SETUP.md)
 
-On Vercel, set `GITHUB_TOKEN` (with repo write access) to persist admin updates to `pricing.json` via the GitHub API. Without it, POST saves work only for the current serverless instance; GET still serves `pricing.json` from the repo.
+**Vercel env vars (required for admin Save):**
+- `GOOGLE_SHEETS_WEB_APP_URL` — Apps Script deployment URL
+- `ADMIN_PASSWORD` — admin panel password (default: `kdrider2026`)
+
+**Local dev:** copy `.env.example` to `.env`, then `npm start`
 
 ## Local Development
 
@@ -85,12 +87,12 @@ python -m http.server 8080
 npx serve .
 ```
 
-Open `http://localhost:8080`. Pricing loads from `pricing.json` when the API is unavailable.
+Open `http://localhost:8080`. Pricing loads from Google Sheets (fallback to defaults if unavailable).
 
-For full API testing locally, use the Vercel CLI:
+For local dev with API proxy, use:
 
 ```bash
-npx vercel dev
+npm start
 ```
 
 ## Deployment Instructions
@@ -108,8 +110,8 @@ npx vercel dev
 ### Post-deploy checklist
 
 - Update canonical URLs and `sitemap.xml` if using a custom domain other than `kdrider.in`
-- Change the default admin password in `js/admin.js`
-- Optionally set `GITHUB_TOKEN` for persistent pricing updates
+- Ensure your Google Sheet stays published to the web
+- Deploy Apps Script and set `GOOGLE_SHEETS_WEB_APP_URL` in Vercel — see [docs/GOOGLE_SHEETS_SETUP.md](docs/GOOGLE_SHEETS_SETUP.md)
 
 ## Contact
 

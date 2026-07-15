@@ -22,7 +22,7 @@
         <img src="assets/logos/kd-rider-logo.svg" alt="KD Rider" width="240" height="52">
       </a>
       <h1 class="admin-login__title">Admin Dashboard</h1>
-      <p class="admin-login__subtitle">Sign in to manage rental pricing across the KD Rider website.</p>
+      <p class="admin-login__subtitle">Sign in to manage rental pricing. Saves update Google Sheets instantly — no redeploy.</p>
       <form id="admin-login" class="admin-login__form">
         <div class="form-group">
           <label for="admin-key">Admin Password</label>
@@ -61,7 +61,11 @@
             <span>Last updated: —</span>
           </div>
         </div>
-        <p class="admin-header__desc">View current rental plans and update prices. Changes sync to <code>pricing.json</code> and reflect across the website.</p>
+        <p class="admin-header__desc">Pricing is stored in <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vTmzsBHDDoZuh7eqJZD4tr2ewFEKGm6bQgJlntOR1P4SNMQ7crHz2_i5Hjro8n7wtJHbldcEdQzhix_/pubhtml?gid=0&single=true" target="_blank" rel="noopener">Google Sheets</a>. Save here to update the sheet — the website reflects changes without redeployment.</p>
+        <p id="admin-pricing-source" class="admin-header__source">Source: —</p>
+        <div id="admin-sheet-warning" class="admin-warning" hidden role="alert">
+          ⚠ Google Sheet unavailable — showing fallback pricing.
+        </div>
       </header>
 
       <section class="admin-stats" aria-label="Current pricing">
@@ -91,24 +95,24 @@
       <section class="admin-panel">
         <div class="admin-panel__header">
           <h2 class="admin-panel__title">Edit Pricing</h2>
-          <p class="admin-panel__hint">Updates save to <code>pricing.json</code> via API</p>
+          <p class="admin-panel__hint">Save updates Google Sheet via Apps Script API</p>
         </div>
         <form id="admin-pricing">
           <div class="admin-form-grid">
             <div class="form-group">
               <label for="price-monthly">Monthly Price (INR)</label>
               <input type="number" id="price-monthly" name="monthly" min="0" step="1" required>
-              <small>Monthly rental plan — ₹6500/month</small>
+              <small>Monthly rental — ₹6500/month</small>
             </div>
             <div class="form-group">
               <label for="price-weekly">Weekly Price (INR)</label>
               <input type="number" id="price-weekly" name="weekly" min="0" step="1" required>
-              <small>Weekly rental plan — ₹2500/week</small>
+              <small>Weekly rental — ₹2500/week</small>
             </div>
             <div class="form-group">
               <label for="price-daily">Daily Price (INR)</label>
               <input type="number" id="price-daily" name="daily" min="0" step="1" required>
-              <small>Daily rental — Best Value at ₹299/day</small>
+              <small>Daily rental — Best Value ₹299/day</small>
             </div>
             <div class="form-group">
               <label for="price-short">2-Hour Price (INR)</label>
@@ -118,7 +122,8 @@
           </div>
           <div class="admin-panel__actions">
             <button type="submit" id="admin-save-btn" class="btn btn--primary btn--md">Save Pricing</button>
-            <button type="button" id="admin-download" class="btn btn--outline btn--md">Download pricing.json</button>
+            <button type="button" id="admin-refresh-btn" class="btn btn--outline btn--md">Refresh from Sheet</button>
+            <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vTmzsBHDDoZuh7eqJZD4tr2ewFEKGm6bQgJlntOR1P4SNMQ7crHz2_i5Hjro8n7wtJHbldcEdQzhix_/pubhtml?gid=0&single=true" class="btn btn--outline btn--md" target="_blank" rel="noopener">Open Sheet</a>
           </div>
         </form>
       </section>
@@ -126,6 +131,8 @@
   </div>
 
   <div id="admin-toast" class="admin-toast" aria-live="polite" aria-atomic="true"></div>
+  <script src="js/config.js"></script>
+  <script src="js/pricing.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

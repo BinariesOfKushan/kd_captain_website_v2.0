@@ -400,6 +400,43 @@
   border-top: 1px solid rgba(38, 39, 60, 0.08);
 }
 
+.admin-header__source {
+  font-size: 0.85rem;
+  color: var(--color-text);
+  margin-top: 0.35rem;
+}
+
+.admin-header__source--warn {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.admin-warning {
+  margin-top: 1rem;
+  padding: 0.85rem 1.15rem;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #92400e;
+}
+
+.admin-form-grid--readonly .admin-readonly-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--color-secondary);
+  padding: 0.85rem 1rem;
+  background: #f4f5f7;
+  border-radius: 10px;
+  border: 1px solid rgba(38, 39, 60, 0.08);
+  margin: 0;
+}
+
+.admin-form-grid--readonly .form-group label {
+  margin-bottom: 0.5rem;
+}
+
 .admin-panel .btn--primary {
   min-width: 160px;
 }

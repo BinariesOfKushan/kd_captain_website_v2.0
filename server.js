@@ -1,9 +1,23 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+
+// Load .env before API handler runs
+try {
+  const envPath = path.join(__dirname, ".env");
+  if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, "utf8").split(/\r?\n/).forEach(function (line) {
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (m && !process.env[m[1]]) {
+        process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+      }
+    });
+  }
+} catch (e) { /* ignore */ }
+
 const pricingHandler = require("./api/pricing");
 
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
 
 const MIME_TYPES = {
@@ -108,4 +122,12 @@ server.listen(PORT, function () {
   console.log("KD Rider dev server running at http://localhost:" + PORT);
   console.log("Admin panel: http://localhost:" + PORT + "/admin.html");
   console.log("Pricing API: http://localhost:" + PORT + "/api/pricing");
+});
+
+server.on("error", function (err) {
+  if (err.code === "EADDRINUSE") {
+    console.error("Port " + PORT + " is already in use. Stop the other server (e.g. npx serve or an old node process) and run `npm start` again.");
+    process.exit(1);
+  }
+  throw err;
 });
