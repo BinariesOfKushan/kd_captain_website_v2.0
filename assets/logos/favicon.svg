@@ -1,7 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#26273C"/>
-  <path d="M4 16h6M2 12h5M6 20h4" stroke="#FCC233" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="19" cy="16" r="9" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
-  <circle cx="19" cy="16" r="3.5" fill="#FCC233"/>
-  <path d="M19 9v2.5M19 20.5v2.5M12 16h2.5M23.5 16h2.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0A2A66"/>
+  <g transform="translate(32 37) scale(0.52) translate(-50 -74)">
+    <g fill="#FF5A0A" stroke="#FF5A0A">
+      <line x1="50" y1="5.8" x2="50" y2="41.2" stroke-width="2.4" stroke-linecap="round"/>
+      <polygon points="50,2.6 53.4,8.4 46.6,8.4"/>
+      <polygon points="50,9.2 69.5,16.8 50,24.4"/>
+    </g>
+    <g transform="translate(50 74)">
+      <g fill="#FFFFFF">
+        <rect x="-3.25" y="-27.4" width="6.5" height="21.4" rx="0.35"/>
+        <rect x="-3.25" y="-27.4" width="6.5" height="21.4" rx="0.35" transform="rotate(60)"/>
+        <rect x="-3.25" y="-27.4" width="6.5" height="21.4" rx="0.35" transform="rotate(120)"/>
+        <rect x="-3.25" y="-27.4" width="6.5" height="21.4" rx="0.35" transform="rotate(180)"/>
+        <rect x="-3.25" y="-27.4" width="6.5" height="21.4" rx="0.35" transform="rotate(240)"/>
+        <rect x="-3.25" y="-27.4" width="6.5" height="21.4" rx="0.35" transform="rotate(300)"/>
+      </g>
+      <circle r="30.2" fill="none" stroke="#FFFFFF" stroke-width="5.8"/>
+      <circle r="6.3" fill="#FFFFFF"/>
+      <circle r="1.65" fill="#0A2A66"/>
+    </g>
+  </g>
 </svg>

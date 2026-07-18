@@ -1,81 +1,57 @@
-# Google Sheets Pricing Setup — KD Rider
+# Google Sheets Setup — KD Captain
 
-Connect your KD Rider website and admin panel to **Google Sheets** for live pricing — no `pricing.json`, no redeploy, no database.
+**EV-RIDER sheet:** https://docs.google.com/spreadsheets/d/1WFYBRBkz8iT__LfiSb05dZmqIpT_-LR6Gqqj3cksyGw/edit  
+**Setup guide:** [`docs/EV-RIDER-SHEET-SETUP.md`](EV-RIDER-SHEET-SETUP.md)
 
-**Published sheet:** [EV-RIDER Sheet](https://docs.google.com/spreadsheets/d/e/2PACX-1vTmzsBHDDoZuh7eqJZD4tr2ewFEKGm6bQgJlntOR1P4SNMQ7crHz2_i5Hjro8n7wtJHbldcEdQzhix_/pubhtml?gid=0&single=true)
+## Sheets
 
----
+### PricingCards (website pricing cards)
 
-## Step 1 — Verify the Google Sheet
+**Import template:** [`docs/templates/PricingCards-template.csv`](templates/PricingCards-template.csv)
 
-Ensure **Sheet1** has this layout:
+In Google Sheets: **File → Import → Upload** → select the CSV → **Replace current sheet** or **Insert new sheet** → name the tab **`PricingCards`**.
 
-| monthly | weekly | daily | shortRide | updatedAt |
-|--------:|-------:|------:|----------:|-----------|
-| 6500    | 2500   | 299   | 150       | (auto)    |
+| key | title | price | duration | description | features | buttonText | buttonLink | featured | active | sortOrder |
+|-----|-------|------:|---------|-------------|----------|------------|------------|----------|--------|----------|
+| monthly | Monthly Plan | 6500 | 30 Days | Maximum savings… | Best monthly rate\|Priority booking | Book Now | contact.html | no | yes | 1 |
 
-Row 1 = headers. Row 2 = prices.
+- **features** use `|` between items
+- **featured** = `yes` for highlighted card
+- **active** = `yes` to show on website
 
----
+### Enquiries (contact form submissions)
 
-## Step 2 — Publish to web (website reads CSV)
+Auto-created when a visitor submits the contact form. Columns: `timestamp`, `name`, `phone`, `email`, `message`.
 
-1. **File → Share → Publish to web**
-2. Select **Sheet1**, format **CSV**
-3. Click **Publish**
+## Apps Script
 
-CSV URL is configured in `js/config.js`.
+1. Open your Google Sheet → **Extensions → Apps Script**
+2. Paste `google-apps-script/pricing-api.gs`
+3. **Project Settings → Script properties:**
+   - `ADMIN_KEY` = your admin password (default: `kdcaptain2026`)
+   - `NOTIFY_EMAIL` = `business@omgananayaka.in` (optional email alerts)
+4. **Deploy → New deployment → Web app** (Execute as Me, Access Anyone)
+5. Copy Web App URL
 
----
-
-## Step 3 — Add Apps Script (admin Save writes to sheet)
-
-1. **Extensions → Apps Script**
-2. Paste code from `google-apps-script/pricing-api.gs`
-3. **Project Settings → Script properties** → add:
-   - `ADMIN_KEY` = your admin password (default: `kdrider2026`)
-
----
-
-## Step 4 — Deploy Web App
-
-1. **Deploy → New deployment → Web app**
-2. Execute as: **Me**, Access: **Anyone**
-3. Copy the **Web App URL**
-
----
-
-## Step 5 — Vercel environment variables
-
-| Variable | Value |
-|----------|--------|
-| `GOOGLE_SHEETS_WEB_APP_URL` | Apps Script Web App URL |
-| `ADMIN_PASSWORD` | Same as `ADMIN_KEY` |
-
-Redeploy once after adding env vars.
-
-### Local dev
+## Environment variables (Vercel / `.env`)
 
 ```env
 GOOGLE_SHEETS_WEB_APP_URL=https://script.google.com/macros/s/YOUR_ID/exec
-ADMIN_PASSWORD=kdrider2026
+ADMIN_PASSWORD=kdcaptain2026
 ```
 
-Then run `npm start` (not `npx serve`) and open http://localhost:3000/admin.html
+Run `npm start` locally (not `npx serve`).
 
----
+## API endpoints
 
-## How it works
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/api/pricing` | GET | Fetch pricing cards |
+| `/api/pricing` | POST | Save cards (header `X-Admin-Key`) |
+| `/api/contact` | POST | Submit contact enquiry |
 
-- **Website** (`js/pricing.js`) → reads **live sheet** via Apps Script `doGet` (primary), then `/api/pricing`, then published CSV
-- **Admin Save** → `POST /api/pricing` → Apps Script → writes Google Sheet → **read-back verification** before success
-- **Fallback** → defaults if all sources unavailable + warning in admin
-- **No `pricing.json`** — pricing is stored only in Google Sheets
+## Data flow
 
----
-
-## Test
-
-1. Open Apps Script URL in browser → JSON with prices
-2. `/admin.html` → change price → Save → success toast
-3. Homepage reflects new price within seconds
+- **Website** reads live cards via Apps Script `doGet`
+- **Admin** saves cards via `POST /api/pricing` with verification
+- **Contact form** stores enquiries in **Enquiries** sheet + optional email

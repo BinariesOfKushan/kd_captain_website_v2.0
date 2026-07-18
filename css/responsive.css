@@ -59,7 +59,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(38, 39, 60, 0.5);
+    background: rgba(10, 42, 102, 0.55);
     opacity: 0;
     visibility: hidden;
     transition: var(--transition);
@@ -152,4 +152,9 @@
 @media (max-width: 480px) {
   .hero__actions { flex-direction: column; }
   .hero__actions .btn { width: 100%; }
+  .admin-main { padding: 1.25rem 1rem 2rem; }
+  .admin-enquiries-toolbar { grid-template-columns: 1fr; }
+  .admin-table-wrap { margin-inline: -0.25rem; }
+  .contact-form .btn { width: 100%; }
+  .site-logo { max-width: min(210px, 58vw); }
 }

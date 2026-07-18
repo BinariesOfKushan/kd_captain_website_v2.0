@@ -1,15 +1,21 @@
-/* KD Rider — design tokens from Bikekit / Elementor kit-3 */
+/* KD Captain — design tokens from Bikekit / Elementor kit-3 */
 :root {
   --color-primary: #FAFAFB;
-  --color-secondary: #26273C;
-  --color-text: #7B7E99;
-  --color-accent: #FCC233;
-  --color-accent-dark: #F0B931;
+  --color-secondary: #0A2A66;
+  --color-text: #5A6478;
+  --color-accent: #FF5A0A;
+  --color-accent-dark: #E04E08;
   --color-white: #FFFFFF;
-  --color-footer: #1D1E2E;
-  --color-muted: #A0A2B2;
-  --color-border: #7B7E9929;
-  --color-accent-tint: #FCC2331C;
+  --color-footer: #0A2A66;
+  --color-muted: #8B95A8;
+  --color-border: #0A2A6620;
+  --color-accent-tint: #FF5A0A1A;
+  --color-button: #FF5A0A;
+  --color-header: #FFFFFF;
+  --color-card-bg: #FAFAFB;
+  --icon-primary: var(--color-secondary);
+  --icon-accent: var(--color-accent);
+  --icon-on-accent: #FFFFFF;
 
   --font-body: "Kumbh Sans", sans-serif;
   --font-accent: "Caveat", cursive;
@@ -35,6 +41,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -138,13 +145,13 @@ ul {
 .btn--lg { padding: 1rem 2rem; font-size: 16px; width: 100%; }
 
 .btn--primary {
-  background: var(--color-accent);
-  color: var(--color-secondary);
+  background: var(--color-button, var(--color-accent));
+  color: var(--color-white);
 }
 
 .btn--primary:hover {
   background: var(--color-accent-dark);
-  box-shadow: 0 6px 20px rgba(252, 194, 51, 0.4);
+  box-shadow: 0 6px 20px rgba(255, 90, 10, 0.35);
 }
 
 .btn--secondary {
@@ -187,8 +194,146 @@ ul {
   gap: 1.5rem;
 }
 
-.site-logo img {
-  width: min(200px, 40vw);
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  max-width: min(240px, 52vw);
+}
+
+.site-logo img.site-logo__emblem,
+.site-logo__emblem {
+  height: 50px;
+  width: auto;
+  aspect-ratio: 100 / 118;
+  max-width: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.site-logo__wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.site-logo__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.site-logo__kd { color: var(--icon-primary, var(--color-secondary)); }
+.site-logo__captain { color: var(--icon-accent, var(--color-accent)); }
+
+.site-logo__tagline {
+  font-size: 0.52rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.site-logo--footer .site-logo__kd,
+.site-logo--footer .site-logo__title { color: #FFFFFF; }
+.site-logo--footer .site-logo__captain { color: var(--icon-accent, var(--color-accent)); }
+.site-logo--footer .site-logo__tagline { color: #CBD5E1; }
+
+.site-footer__logo.site-logo {
+  margin-bottom: 0.75rem;
+}
+
+/* ── Theme-aware icons (mask + brand colors) ── */
+.theme-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  background-color: var(--icon-accent, var(--color-accent));
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.theme-icon--primary {
+  background-color: var(--icon-primary, var(--color-secondary));
+}
+
+.theme-icon--phone {
+  -webkit-mask-image: url("../icons/icon-phone.svg");
+  mask-image: url("../icons/icon-phone.svg");
+}
+
+.theme-icon--email {
+  -webkit-mask-image: url("../icons/icon-email.svg");
+  mask-image: url("../icons/icon-email.svg");
+}
+
+.theme-icon--clock {
+  -webkit-mask-image: url("../icons/icon-clock.svg");
+  mask-image: url("../icons/icon-clock.svg");
+}
+
+.theme-icon--location {
+  -webkit-mask-image: url("../icons/icon-location.svg");
+  mask-image: url("../icons/icon-location.svg");
+}
+
+.theme-icon--lg {
+  width: 26px;
+  height: 26px;
+}
+
+.theme-icon--md {
+  width: 24px;
+  height: 24px;
+}
+
+.theme-icon--xl {
+  width: 40px;
+  height: 40px;
+}
+
+.theme-icon--fab {
+  width: 20px;
+  height: 20px;
+  background-color: var(--icon-on-accent, #FFFFFF);
+}
+
+.site-footer__links--icons .theme-icon {
+  background-color: var(--icon-accent, var(--color-accent));
+}
+
+.site-footer__links--icons a:hover .theme-icon {
+  background-color: var(--icon-on-accent, #FFFFFF);
+}
+
+.contact-action-card__icon .theme-icon {
+  background-color: var(--icon-primary, var(--color-secondary));
+}
+
+.contact-action-card:hover .contact-action-card__icon .theme-icon {
+  background-color: var(--icon-on-accent, #FFFFFF);
+}
+
+.contact-action-card--whatsapp .contact-action-card__icon .theme-icon {
+  background-color: #25D366;
+}
+
+.contact-action-card--whatsapp:hover .contact-action-card__icon .theme-icon {
+  background-color: var(--icon-on-accent, #FFFFFF);
+}
+
+.contact-info__icon .theme-icon {
+  background-color: var(--icon-accent, var(--color-accent));
+}
+
+.why-choose-card__icon .theme-icon {
+  width: 40px;
+  height: 40px;
+  background-color: var(--icon-accent, var(--color-accent));
 }
 
 .site-nav {
@@ -882,6 +1027,32 @@ ul {
 }
 
 .contact-form textarea { min-height: 120px; resize: vertical; }
+
+.form-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.form-status {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.form-status--success { color: #15803d; }
+.form-status--error { color: #b91c1c; }
+
+.pricing-grid__loading {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-text);
+  padding: 2rem;
+}
 
 .site-footer {
   background: var(--color-footer);
@@ -1586,7 +1757,7 @@ ul {
 .fab:hover {
   background: var(--color-accent-dark);
   transform: translate3d(0, -3px, 0) scale(1.02);
-  box-shadow: 0 12px 32px rgba(252, 194, 51, 0.5);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .fab__icon {
@@ -1993,8 +2164,6 @@ body.has-fab {
 .site-footer__links--icons img {
   width: 18px;
   height: 18px;
-  filter: brightness(0) invert(0.7);
-  transition: filter var(--transition);
 }
 
 .site-footer__links--icons a:hover img {
@@ -2040,11 +2209,23 @@ body.has-fab {
   justify-content: center;
   width: 24px;
   height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   border-radius: 50%;
-  background: var(--color-accent-tint);
-  color: var(--color-secondary);
-  font-size: 12px;
+  background: var(--color-accent, #FF5A0A);
   flex-shrink: 0;
+  position: relative;
+}
+
+.pricing-perks__check::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 10px;
+  border: solid var(--color-white, #fff);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  margin-top: -3px;
 }
 
 /* ── Why choose cards ── */
@@ -2129,7 +2310,7 @@ body.has-fab {
 .contact-action-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 14px 36px rgba(38, 39, 60, 0.12);
-  border-color: rgba(252, 194, 51, 0.45);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .contact-action-card__icon {
@@ -2148,9 +2329,8 @@ body.has-fab {
   background: var(--color-accent);
 }
 
-.contact-action-card__icon img {
-  width: 26px;
-  height: 26px;
+.contact-action-card__icon .theme-icon {
+  transition: background-color 0.3s ease;
 }
 
 .contact-action-card__label {
@@ -2182,8 +2362,8 @@ body.has-fab {
   background: #25D366;
 }
 
-.contact-action-card--whatsapp:hover .contact-action-card__icon img {
-  filter: brightness(0) invert(1);
+.contact-action-card--whatsapp:hover .contact-action-card__icon .theme-icon {
+  background-color: var(--icon-on-accent, #FFFFFF);
 }
 
 /* ── Logo responsive ── */

@@ -2,34 +2,34 @@
   <defs>
     <linearGradient id="contactBg" x1="0" y1="0" x2="480" y2="360">
       <stop offset="0%" stop-color="#FAFAFB"/>
-      <stop offset="100%" stop-color="#FCC233" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FF5A0A" stop-opacity="0.08"/>
     </linearGradient>
   </defs>
   <rect width="480" height="360" fill="url(#contactBg)" rx="20"/>
-  <rect x="60" y="50" width="360" height="260" rx="16" fill="#fff" stroke="#7B7E99" stroke-width="1.5" stroke-opacity="0.2"/>
-  <path d="M60 110 H420 M60 170 H420 M60 230 H420 M180 50 V310 M300 50 V310" stroke="#7B7E99" stroke-width="1" stroke-opacity="0.12"/>
-  <path d="M120 280 Q180 220 240 250 T380 230 T420 270" stroke="#FCC233" stroke-width="3" stroke-dasharray="8 6" fill="none" opacity="0.7"/>
-  <circle cx="120" cy="280" r="8" fill="#FCC233" stroke="#26273C" stroke-width="2"/>
-  <circle cx="240" cy="250" r="8" fill="#FCC233" stroke="#26273C" stroke-width="2"/>
-  <circle cx="380" cy="230" r="8" fill="#FCC233" stroke="#26273C" stroke-width="2"/>
+  <rect x="60" y="50" width="360" height="260" rx="16" fill="#fff" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.2"/>
+  <path d="M60 110 H420 M60 170 H420 M60 230 H420 M180 50 V310 M300 50 V310" stroke="#64748B" stroke-width="1" stroke-opacity="0.12"/>
+  <path d="M120 280 Q180 220 240 250 T380 230 T420 270" stroke="#FF5A0A" stroke-width="3" stroke-dasharray="8 6" fill="none" opacity="0.7"/>
+  <circle cx="120" cy="280" r="8" fill="#FF5A0A" stroke="#0A2A66" stroke-width="2"/>
+  <circle cx="240" cy="250" r="8" fill="#FF5A0A" stroke="#0A2A66" stroke-width="2"/>
+  <circle cx="380" cy="230" r="8" fill="#FF5A0A" stroke="#0A2A66" stroke-width="2"/>
   <g transform="translate(95 130)">
-    <path d="M0 0 C0 -18 14 -32 32 -32 C50 -32 64 -18 64 0 C64 32 32 56 32 56 C32 56 0 32 0 0 Z" fill="#26273C"/>
-    <circle cx="32" cy="-2" r="14" fill="#FCC233"/>
+    <path d="M0 0 C0 -18 14 -32 32 -32 C50 -32 64 -18 64 0 C64 32 32 56 32 56 C32 56 0 32 0 0 Z" fill="#0A2A66"/>
+    <circle cx="32" cy="-2" r="14" fill="#FF5A0A"/>
     <circle cx="32" cy="-2" r="6" fill="#fff"/>
   </g>
   <g transform="translate(210 95)">
-    <path d="M0 0 C0 -16 12 -28 28 -28 C44 -28 56 -16 56 0 C56 28 28 48 28 48 C28 48 0 28 0 0 Z" fill="#FCC233" stroke="#26273C" stroke-width="2"/>
-    <circle cx="28" cy="-2" r="12" fill="#fff" stroke="#26273C" stroke-width="1.5"/>
+    <path d="M0 0 C0 -16 12 -28 28 -28 C44 -28 56 -16 56 0 C56 28 28 48 28 48 C28 48 0 28 0 0 Z" fill="#FF5A0A" stroke="#0A2A66" stroke-width="2"/>
+    <circle cx="28" cy="-2" r="12" fill="#fff" stroke="#0A2A66" stroke-width="1.5"/>
   </g>
   <g transform="translate(330 175)">
-    <path d="M0 0 C0 -14 11 -24 24 -24 C37 -24 48 -14 48 0 C48 24 24 42 24 42 C24 42 0 24 0 0 Z" fill="#26273C" fill-opacity="0.85"/>
-    <circle cx="24" cy="-2" r="10" fill="#FCC233"/>
+    <path d="M0 0 C0 -14 11 -24 24 -24 C37 -24 48 -14 48 0 C48 24 24 42 24 42 C24 42 0 24 0 0 Z" fill="#0A2A66" fill-opacity="0.85"/>
+    <circle cx="24" cy="-2" r="10" fill="#FF5A0A"/>
   </g>
-  <rect x="108" y="168" width="72" height="22" rx="6" fill="#fff" stroke="#FCC233" stroke-width="1.5"/>
-  <text x="144" y="183" text-anchor="middle" font-family="Kumbh Sans,sans-serif" font-size="10" font-weight="600" fill="#26273C">Gariahat</text>
-  <rect x="218" y="132" width="68" height="22" rx="6" fill="#fff" stroke="#26273C" stroke-width="1.5" stroke-opacity="0.3"/>
-  <text x="252" y="147" text-anchor="middle" font-family="Kumbh Sans,sans-serif" font-size="10" font-weight="600" fill="#26273C">Jadavpur</text>
-  <rect x="338" y="212" width="62" height="22" rx="6" fill="#fff" stroke="#26273C" stroke-width="1.5" stroke-opacity="0.3"/>
-  <text x="369" y="227" text-anchor="middle" font-family="Kumbh Sans,sans-serif" font-size="10" font-weight="600" fill="#26273C">Behala</text>
-  <circle cx="420" cy="60" r="32" stroke="#FCC233" stroke-width="2" stroke-dasharray="6 6" opacity="0.45"/>
+  <rect x="108" y="168" width="72" height="22" rx="6" fill="#fff" stroke="#FF5A0A" stroke-width="1.5"/>
+  <text x="144" y="183" text-anchor="middle" font-family="Kumbh Sans,sans-serif" font-size="10" font-weight="600" fill="#0A2A66">Gariahat</text>
+  <rect x="218" y="132" width="68" height="22" rx="6" fill="#fff" stroke="#0A2A66" stroke-width="1.5" stroke-opacity="0.3"/>
+  <text x="252" y="147" text-anchor="middle" font-family="Kumbh Sans,sans-serif" font-size="10" font-weight="600" fill="#0A2A66">Jadavpur</text>
+  <rect x="338" y="212" width="62" height="22" rx="6" fill="#fff" stroke="#0A2A66" stroke-width="1.5" stroke-opacity="0.3"/>
+  <text x="369" y="227" text-anchor="middle" font-family="Kumbh Sans,sans-serif" font-size="10" font-weight="600" fill="#0A2A66">Behala</text>
+  <circle cx="420" cy="60" r="32" stroke="#FF5A0A" stroke-width="2" stroke-dasharray="6 6" opacity="0.45"/>
 </svg>

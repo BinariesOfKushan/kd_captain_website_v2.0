@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 48" fill="none" aria-hidden="true">
-  <circle cx="22" cy="24" r="18" fill="#FCC233"/>
-  <path d="M14 24 L20 18 L28 26 L34 16" stroke="#1D1E2E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="34" cy="30" r="6" fill="#FFFFFF"/>
-  <circle cx="34" cy="30" r="2" fill="#FCC233"/>
-  <text x="52" y="32" font-family="Kumbh Sans, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">Volt</text>
-  <text x="112" y="32" font-family="Kumbh Sans, sans-serif" font-size="26" font-weight="700" fill="#FCC233">Ride</text>
-  <text x="52" y="44" font-family="Kumbh Sans, sans-serif" font-size="9" font-weight="500" fill="#A0A2B2" letter-spacing="1.2">SOUTH KOLKATA EV RENTALS</text>
-</svg>

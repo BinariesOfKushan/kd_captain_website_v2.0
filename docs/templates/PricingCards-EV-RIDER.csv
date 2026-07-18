@@ -1,0 +1,5 @@
+key,title,price,duration,description,features,buttonText,buttonLink,featured,active,sortOrder
+monthly,Monthly Plan,6500,30 Days,Maximum savings for long-term riders.,Best monthly rate|Priority booking|Dedicated support,Book Now,contact.html,no,yes,1
+weekly,Weekly Plan,2500,7 Days,Best for regular commuters.,Flexible pickup|Helmet included|Roadside assist,Book Now,contact.html,no,yes,2
+daily,Daily Rental,299,1 Day,Most popular — full-day access across Kolkata.,Electric or petrol|Free hub swap|Priority support,Book Now,contact.html,yes,yes,3
+shortRide,Quick Ride,150,2 Hours,Quick errands and short hops.,Any available scooty|Helmet included|Easy pickup,Book Now,contact.html,no,yes,4

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-  <ellipse cx="100" cy="170" rx="70" ry="10" fill="#7B7E9929"/>
-  <circle cx="55" cy="145" r="22" fill="#26273C"/><circle cx="55" cy="145" r="9" fill="#FCC233"/>
-  <circle cx="145" cy="145" r="22" fill="#26273C"/><circle cx="145" cy="145" r="9" fill="#FCC233"/>
-  <path d="M40 120 H55 L70 70 H120 L140 120 H160" stroke="#26273C" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="82" y="55" width="36" height="22" rx="6" fill="#FCC233" stroke="#26273C" stroke-width="2"/>
-  <path d="M118 55 V40" stroke="#26273C" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="100" cy="170" rx="70" ry="10" fill="#64748B29"/>
+  <circle cx="55" cy="145" r="22" fill="#0A2A66"/><circle cx="55" cy="145" r="9" fill="#FF5A0A"/>
+  <circle cx="145" cy="145" r="22" fill="#0A2A66"/><circle cx="145" cy="145" r="9" fill="#FF5A0A"/>
+  <path d="M40 120 H55 L70 70 H120 L140 120 H160" stroke="#0A2A66" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="82" y="55" width="36" height="22" rx="6" fill="#FF5A0A" stroke="#0A2A66" stroke-width="2"/>
+  <path d="M118 55 V40" stroke="#0A2A66" stroke-width="3" stroke-linecap="round"/>
 </svg>

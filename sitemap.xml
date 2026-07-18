@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kdrider.in/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://kdrider.in/about.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kdrider.in/fleet.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://kdrider.in/pricing.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://kdrider.in/faq.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://kdrider.in/contact.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://kdcaptain.in/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://kdcaptain.in/about.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://kdcaptain.in/fleet.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://kdcaptain.in/pricing.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://kdcaptain.in/faq.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kdcaptain.in/contact.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

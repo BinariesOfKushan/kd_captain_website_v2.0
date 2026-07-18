@@ -1,17 +1,17 @@
-# KD Rider — Kolkata EV Rentals
+# KD Captain — Kolkata EV Rentals
 
-Production-ready static website for **KD Rider**, an affordable electric and petrol scooty rental service in Kolkata.
+Production-ready static website for **KD Captain**, an affordable electric and petrol scooty rental service in Kolkata.
 
 **Repository:** [github.com/r-swetha1473/EV_RENTAL](https://github.com/r-swetha1473/EV_RENTAL)
 
 ## Project Overview
 
-KD Rider is a lightweight, mobile-first marketing and booking site built with vanilla HTML, CSS, and JavaScript. It showcases fleet options, transparent pricing, service areas, FAQs, and contact information — optimized for fast loading and easy deployment on Vercel.
+KD Captain is a lightweight, mobile-first marketing and booking site built with vanilla HTML, CSS, and JavaScript. It showcases fleet options, transparent pricing, service areas, FAQs, and contact information — optimized for fast loading and easy deployment on Vercel.
 
 ## Features
 
 - **7-page static site** — Home, About, Fleet, Pricing, FAQ, Contact, Admin
-- **Dynamic pricing** — Prices loaded live from [Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vTmzsBHDDoZuh7eqJZD4tr2ewFEKGm6bQgJlntOR1P4SNMQ7crHz2_i5Hjro8n7wtJHbldcEdQzhix_/pubhtml?gid=0&single=true) — no redeploy needed
+- **Dynamic pricing** — Prices loaded live from [EV-RIDER Google Sheet](https://docs.google.com/spreadsheets/d/1WFYBRBkz8iT__LfiSb05dZmqIpT_-LR6Gqqj3cksyGw/edit) — no redeploy needed
 - **Admin panel** — Update monthly, weekly, daily, and 2-hour prices without a database
 - **Electric & petrol fleet** — Separate categories for EV and petrol scooters
 - **Mobile navigation** — Sticky header, overlay menu, floating CTA
@@ -71,7 +71,7 @@ Pricing lives in **Google Sheets** — no `pricing.json`, no database, no redepl
 
 **Vercel env vars (required for admin Save):**
 - `GOOGLE_SHEETS_WEB_APP_URL` — Apps Script deployment URL
-- `ADMIN_PASSWORD` — admin panel password (default: `kdrider2026`)
+- `ADMIN_PASSWORD` — admin panel password (default: `kdcaptain2026`)
 
 **Local dev:** copy `.env.example` to `.env`, then `npm start`
 
@@ -109,7 +109,7 @@ npm start
 
 ### Post-deploy checklist
 
-- Update canonical URLs and `sitemap.xml` if using a custom domain other than `kdrider.in`
+- Update canonical URLs and `sitemap.xml` if using a custom domain other than `kdcaptain.in`
 - Ensure your Google Sheet stays published to the web
 - Deploy Apps Script and set `GOOGLE_SHEETS_WEB_APP_URL` in Vercel — see [docs/GOOGLE_SHEETS_SETUP.md](docs/GOOGLE_SHEETS_SETUP.md)
 
@@ -117,8 +117,8 @@ npm start
 
 | Channel | Details |
 |---------|---------|
-| Phone | +91 88501 14685 |
-| WhatsApp | [wa.me/918850114685](https://wa.me/918850114685) |
+| Phone | +91 79801 08587 |
+| WhatsApp | [wa.me/917980108587](https://wa.me/917980108587) |
 | Email | business@omgananayaka.in |
 
 ## Tech Stack

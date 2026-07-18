@@ -1,8 +1,8 @@
 {
-  "name": "kd-rider-website",
+  "name": "kd-captain-website",
   "version": "1.0.0",
   "private": true,
-  "description": "KD Rider — Kolkata EV Rentals static website",
+  "description": "KD Captain — Kolkata EV Rentals static website",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"

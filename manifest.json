@@ -1,17 +1,29 @@
 {
-  "name": "KD Rider — Kolkata EV Rentals",
-  "short_name": "KD Rider",
+  "name": "KD Captain — Kolkata EV Rentals",
+  "short_name": "KD Captain",
   "description": "Affordable electric and petrol scooty rentals in Kolkata.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAFAFB",
-  "theme_color": "#FCC233",
+  "background_color": "#0A2A66",
+  "theme_color": "#FF5A0A",
   "icons": [
+    {
+      "src": "assets/logos/kd-captain-emblem.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "assets/logos/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "assets/logos/og-image.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

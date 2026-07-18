@@ -170,26 +170,119 @@
   );
 
   /* ── Forms ── */
-  function setFormStatus(form, message) {
+  function setFormStatus(form, message, isError) {
     var status = form.querySelector(".form-status");
-    if (!status) return;
+    if (!status) {
+      status = document.createElement("p");
+      status.className = "form-status" + (isError ? " form-status--error" : " form-status--success");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      form.appendChild(status);
+    }
+    status.className = "form-status" + (isError ? " form-status--error" : " form-status--success");
     status.textContent = message;
+  }
+
+  function getContactApiUrl() {
+    var cfg = window.KDCaptainConfig || {};
+    return cfg.contactApi || "/api/contact";
   }
 
   var bookingForm = document.querySelector(".booking-bar__form");
   if (bookingForm) {
     bookingForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      setFormStatus(bookingForm, "Booking request received. Our hub team will confirm your scooty shortly.");
+      setFormStatus(bookingForm, "Booking request received. KD Captain will confirm your scooty shortly.");
     });
   }
 
   var contactForm = document.querySelector(".contact-form");
   if (contactForm) {
+    var formStartedAt = Date.now();
+    var clientId = localStorage.getItem("kdcaptain_client_id");
+    if (!clientId) {
+      clientId = "kc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("kdcaptain_client_id", clientId);
+    }
+
     contactForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      setFormStatus(contactForm, "Thank you. VoltRide will get back to you within 24 hours.");
-      contactForm.reset();
+      var submitBtn = contactForm.querySelector('button[type="submit"]');
+      var honeypotEl = contactForm.querySelector('[name="_hp"], [name="_honeypot"]');
+      var honeypot = honeypotEl ? honeypotEl.value : "";
+
+      if (honeypot) {
+        console.error("[KDCaptainContact] Error", { reason: "honeypot" });
+        setFormStatus(contactForm, "Unable to submit enquiry.", true);
+        return;
+      }
+
+      if (Date.now() - formStartedAt < 3000) {
+        setFormStatus(contactForm, "Please wait a moment before submitting.", true);
+        return;
+      }
+
+      var payload = {
+        name: (contactForm.querySelector('[name="name"]') || {}).value || "",
+        phone: (contactForm.querySelector('[name="phone"]') || {}).value || "",
+        email: (contactForm.querySelector('[name="email"]') || {}).value || "",
+        subject: (contactForm.querySelector('[name="subject"]') || {}).value || "General Enquiry",
+        message: (contactForm.querySelector('[name="message"]') || {}).value || "",
+        _honeypot: "",
+        formStartedAt: formStartedAt,
+        clientId: clientId
+      };
+
+      var payloadKey = payload.email + "|" + payload.phone + "|" + payload.message;
+      var lastSubmit = sessionStorage.getItem("kdcaptain_last_submit");
+      var lastSubmitAt = Number(sessionStorage.getItem("kdcaptain_last_submit_at") || 0);
+      if (lastSubmit === payloadKey && Date.now() - lastSubmitAt < 60000) {
+        setFormStatus(contactForm, "You already submitted this enquiry. Please wait before trying again.", true);
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.dataset.originalText = submitBtn.textContent;
+        submitBtn.textContent = "Sending…";
+      }
+      setFormStatus(contactForm, "Sending your enquiry…", false);
+
+      console.log("[KDCaptainContact] Request", { name: payload.name, email: payload.email, phone: payload.phone });
+
+      fetch(getContactApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.text().then(function (text) {
+            var data;
+            try { data = JSON.parse(text); } catch (err) {
+              throw new Error(res.status === 404 ? "Contact API not found. Run npm start for local testing." : "Invalid server response");
+            }
+            if (!res.ok || !data.success) throw new Error(data.error || "Could not send enquiry");
+            return data;
+          });
+        })
+        .then(function (data) {
+          console.log("[KDCaptainContact] Success", { id: data.id });
+          sessionStorage.setItem("kdcaptain_last_submit", payloadKey);
+          sessionStorage.setItem("kdcaptain_last_submit_at", String(Date.now()));
+          formStartedAt = Date.now();
+          setFormStatus(contactForm, data.message || "Thank you! KD Captain will get back to you within 24 hours.");
+          contactForm.reset();
+        })
+        .catch(function (err) {
+          console.error("[KDCaptainContact] Error", err);
+          setFormStatus(contactForm, err.message || "Could not send enquiry. Please call or WhatsApp us.", true);
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = submitBtn.dataset.originalText || "Send Message";
+          }
+        });
     });
   }
 
@@ -236,4 +329,13 @@
   initMotion();
   initCounters();
   initFab();
+
+  window.KDCaptainMotion = {
+    refresh: function (root) {
+      if (prefersReducedMotion || !root) return;
+      root.querySelectorAll(".motion-item:not(.is-animated)").forEach(function (el) {
+        triggerMotion(el);
+      });
+    }
+  };
 })();

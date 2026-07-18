@@ -16,6 +16,22 @@ try {
 } catch (e) { /* ignore */ }
 
 const pricingHandler = require("./api/pricing");
+const contactHandler = require("./api/contact");
+const settingsHandler = require("./api/settings");
+const enquiriesHandler = require("./api/enquiries");
+
+function mountApiRoute(urlPath, handler, req, res) {
+  readBody(req)
+    .then(function (body) {
+      if (body) req.body = body;
+      adaptResponse(res);
+      return handler(req, res);
+    })
+    .catch(function () {
+      res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ error: "Server error" }));
+    });
+}
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -92,6 +108,21 @@ function serveStatic(res, filePath) {
 var server = http.createServer(function (req, res) {
   var urlPath = (req.url || "/").split("?")[0];
 
+  if (urlPath === "/api/contact") {
+    mountApiRoute(urlPath, contactHandler, req, res);
+    return;
+  }
+
+  if (urlPath === "/api/settings") {
+    mountApiRoute(urlPath, settingsHandler, req, res);
+    return;
+  }
+
+  if (urlPath === "/api/enquiries") {
+    mountApiRoute(urlPath, enquiriesHandler, req, res);
+    return;
+  }
+
   if (urlPath === "/api/pricing") {
     readBody(req)
       .then(function (body) {
@@ -119,9 +150,12 @@ var server = http.createServer(function (req, res) {
 });
 
 server.listen(PORT, function () {
-  console.log("KD Rider dev server running at http://localhost:" + PORT);
+  console.log("KD Captain dev server running at http://localhost:" + PORT);
   console.log("Admin panel: http://localhost:" + PORT + "/admin.html");
   console.log("Pricing API: http://localhost:" + PORT + "/api/pricing");
+  console.log("Settings API: http://localhost:" + PORT + "/api/settings");
+  console.log("Enquiries API: http://localhost:" + PORT + "/api/enquiries");
+  console.log("Contact API: http://localhost:" + PORT + "/api/contact");
 });
 
 server.on("error", function (err) {
