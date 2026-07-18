@@ -2,7 +2,7 @@
 
 Production-ready static website for **KD Captain**, an affordable electric and petrol scooty rental service in Kolkata.
 
-**Repository:** [github.com/BinariesOfKushan/seekho2wheeler_website](https://github.com/BinariesOfKushan/seekho2wheeler_website)
+**Repository:** [github.com/BinariesOfKushan/kdcaptain](https://github.com/BinariesOfKushan/kdcaptain)
 
 ## Project Overview
 
@@ -98,7 +98,7 @@ npx serve .
 ### Vercel
 
 1. Sign in at [vercel.com](https://vercel.com) and click **Add New Project**.
-2. Import the GitHub repository **seekho2wheeler_website**.
+2. Import the GitHub repository **kdcaptain** (`BinariesOfKushan/kdcaptain`).
 3. Framework preset: **Other** (static site — no build command).
 4. Output directory: `.` (project root).
 5. Deploy.
