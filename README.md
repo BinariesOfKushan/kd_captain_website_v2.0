@@ -2,7 +2,7 @@
 
 Production-ready static website for **KD Captain**, an affordable electric and petrol scooty rental service in Kolkata.
 
-**Repository:** [github.com/r-swetha1473/EV_RENTAL](https://github.com/r-swetha1473/EV_RENTAL)
+**Repository:** [github.com/BinariesOfKushan/seekho2wheeler_website](https://github.com/BinariesOfKushan/seekho2wheeler_website)
 
 ## Project Overview
 
@@ -24,7 +24,7 @@ KD Captain is a lightweight, mobile-first marketing and booking site built with 
 ## Folder Structure
 
 ```
-EV_RENTAL/
+EV_RENTAL/   (seekho2wheeler_website)
 ├── index.html
 ├── about.html
 ├── fleet.html
@@ -69,30 +69,28 @@ Pricing lives in **Google Sheets** — no `pricing.json`, no database, no redepl
 
 **Setup guide:** [docs/GOOGLE_SHEETS_SETUP.md](docs/GOOGLE_SHEETS_SETUP.md)
 
-**Vercel env vars (required for admin Save):**
+**Vercel env vars (required for admin + contact form):**
 - `GOOGLE_SHEETS_WEB_APP_URL` — Apps Script deployment URL
-- `ADMIN_PASSWORD` — admin panel password (default: `kdcaptain2026`)
+- `ADMIN_PASSWORD` — admin panel password (must match Apps Script `ADMIN_KEY`)
 
-**Local dev:** copy `.env.example` to `.env`, then `npm start`
+**Local dev:** copy `.env.example` to `.env`, fill in values, then `npm start` (port 3000)
 
 ## Local Development
 
-No build step required. Serve the project root with any static file server:
+No build step required. For full functionality (contact form, admin, dynamic pricing API), use the Node dev server:
 
 ```bash
-# Python
-python -m http.server 8080
-
-# Node (npx)
-npx serve .
+cp .env.example .env
+# Edit .env with your Apps Script URL and admin password
+npm start
 ```
 
-Open `http://localhost:8080`. Pricing loads from Google Sheets (fallback to defaults if unavailable).
+Open `http://localhost:3000`. Static-only servers (`npx serve`, Python `http.server`) will not run `/api/*` routes.
 
-For local dev with API proxy, use:
+For static preview only (no API):
 
 ```bash
-npm start
+npx serve .
 ```
 
 ## Deployment Instructions
@@ -100,7 +98,7 @@ npm start
 ### Vercel
 
 1. Sign in at [vercel.com](https://vercel.com) and click **Add New Project**.
-2. Import the GitHub repository **EV_RENTAL**.
+2. Import the GitHub repository **seekho2wheeler_website**.
 3. Framework preset: **Other** (static site — no build command).
 4. Output directory: `.` (project root).
 5. Deploy.

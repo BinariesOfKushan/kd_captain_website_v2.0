@@ -17,6 +17,9 @@ desktop.ini
 .cache/
 *.tmp
 
-# Environment
+# Environment (never commit secrets)
 .env
-.env.*
+.env.local
+.env.development.local
+.env.production.local
+!.env.example

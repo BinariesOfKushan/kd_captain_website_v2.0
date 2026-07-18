@@ -262,23 +262,23 @@ ul {
 }
 
 .theme-icon--phone {
-  -webkit-mask-image: url("../icons/icon-phone.svg");
-  mask-image: url("../icons/icon-phone.svg");
+  -webkit-mask-image: url("../assets/icons/icon-phone.svg");
+  mask-image: url("../assets/icons/icon-phone.svg");
 }
 
 .theme-icon--email {
-  -webkit-mask-image: url("../icons/icon-email.svg");
-  mask-image: url("../icons/icon-email.svg");
+  -webkit-mask-image: url("../assets/icons/icon-email.svg");
+  mask-image: url("../assets/icons/icon-email.svg");
 }
 
 .theme-icon--clock {
-  -webkit-mask-image: url("../icons/icon-clock.svg");
-  mask-image: url("../icons/icon-clock.svg");
+  -webkit-mask-image: url("../assets/icons/icon-clock.svg");
+  mask-image: url("../assets/icons/icon-clock.svg");
 }
 
 .theme-icon--location {
-  -webkit-mask-image: url("../icons/icon-location.svg");
-  mask-image: url("../icons/icon-location.svg");
+  -webkit-mask-image: url("../assets/icons/icon-location.svg");
+  mask-image: url("../assets/icons/icon-location.svg");
 }
 
 .theme-icon--lg {
