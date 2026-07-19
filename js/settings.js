@@ -152,6 +152,22 @@
     });
   }
 
+  function escapeHtml(text) {
+    return String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function socialIconClass(label) {
+    var key = String(label || "").toLowerCase();
+    if (key === "facebook") return "site-footer__social-icon--facebook";
+    if (key === "instagram") return "site-footer__social-icon--instagram";
+    if (key === "youtube") return "site-footer__social-icon--youtube";
+    return "site-footer__social-icon--link";
+  }
+
   function applyThemeDecorations(settings) {
     document.querySelectorAll(".page-hero__ring circle, .hero__deco circle").forEach(function (node) {
       var stroke = node.getAttribute("stroke");
@@ -254,7 +270,12 @@
       ].filter(function (s) { return s.url; });
 
       socialContainer.innerHTML = socialLinks.map(function (s) {
-        return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.label + '">' + s.label + "</a>";
+        return (
+          '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener" aria-label="' + escapeHtml(s.label) + '">' +
+            '<span class="site-footer__social-icon ' + socialIconClass(s.label) + '" aria-hidden="true"></span>' +
+            '<span class="visually-hidden">' + escapeHtml(s.label) + "</span>" +
+          "</a>"
+        );
       }).join("");
       socialContainer.hidden = !socialLinks.length;
     }

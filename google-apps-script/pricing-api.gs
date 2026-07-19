@@ -106,7 +106,13 @@ function doGet(e) {
     }
 
     if (action === "fleet") {
-      return jsonResponse(readFleetPayload());
+      var includeInactive = String(e.parameter.all || "") === "1";
+      if (includeInactive) assertAdminKey(e.parameter.adminKey);
+      return jsonResponse({
+        items: readFleetCards(includeInactive),
+        source: "google-sheets-live",
+        updatedAt: new Date().toISOString()
+      });
     }
 
     return jsonResponse(readPricingPayload());
@@ -788,23 +794,29 @@ function generateBookingId(sheet, createdAt) {
 }
 
 function readFleetPayload() {
-  return { items: readFleetCards(), source: "google-sheets-live", updatedAt: new Date().toISOString() };
+  return { items: readFleetCards(false), source: "google-sheets-live", updatedAt: new Date().toISOString() };
 }
 
-function readFleetCards() {
+function readFleetCards(includeInactive) {
   var sheet = getOrCreateSheet("FleetCards");
   ensureHeaders(sheet, FLEET_HEADERS);
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) {
     writeFleetCards(DEFAULT_FLEET);
-    return DEFAULT_FLEET.slice();
+    return filterFleetItems(DEFAULT_FLEET.slice(), includeInactive);
   }
   var values = readSheetRows(sheet, 2, FLEET_HEADERS.length);
-  var items = values.map(rowToFleet).filter(function (item) {
-    return item && item.active !== false && String(item.active).toLowerCase() !== "no";
-  });
+  var items = values.map(rowToFleet).filter(function (item) { return !!item; });
   items.sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
-  return items.length ? items : DEFAULT_FLEET.slice();
+  if (!items.length) return filterFleetItems(DEFAULT_FLEET.slice(), includeInactive);
+  return filterFleetItems(items, includeInactive);
+}
+
+function filterFleetItems(items, includeInactive) {
+  if (includeInactive) return items;
+  return items.filter(function (item) {
+    return item.active !== false && String(item.active).toLowerCase() !== "no";
+  });
 }
 
 function writeFleetCards(items) {
@@ -829,7 +841,7 @@ function writeFleetCards(items) {
     ];
   });
   writeSheetRows(sheet, 2, FLEET_HEADERS.length, rows);
-  return readFleetCards();
+  return readFleetCards(true);
 }
 
 function rowToFleet(row) {

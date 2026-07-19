@@ -745,9 +745,13 @@
     fleetContainer.innerHTML = '<p class="admin-table__empty">Loading fleet…</p>';
     var section = fleetContainer.closest(".admin-panel") || fleetContainer;
     var loader = window.KDCaptainLoader;
-    var request = fetch("/api/fleet?t=" + Date.now(), { cache: "no-store" })
+    var request = fetch("/api/fleet?t=" + Date.now(), {
+      cache: "no-store",
+      headers: { "X-Admin-Key": adminKey }
+    })
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        if (data.error && !(data.items && data.items.length)) throw new Error(data.error);
         currentFleet = (data.items || []).slice();
         renderFleetEditors(currentFleet);
       })
@@ -779,6 +783,7 @@
         currentFleet = (data.items || items).slice();
         renderFleetEditors(currentFleet);
         showToast("Fleet saved to Google Sheets.");
+        return data;
       })
       .finally(function () {
         setLoading(btn, false);
