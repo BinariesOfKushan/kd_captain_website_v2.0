@@ -776,6 +776,7 @@
           var data;
           try { data = JSON.parse(text); } catch (e) { throw new Error("Invalid server response"); }
           if (!res.ok || data.error) throw new Error(data.error || "Save failed");
+          if (data.success === false) throw new Error(data.error || "Save failed");
           return data;
         });
       })
