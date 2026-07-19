@@ -23,6 +23,12 @@
   <link rel="icon" href="assets/logos/favicon.svg" type="image/svg+xml">
 </head>
 <body>
+  <div id="site-loader" class="site-loader is-visible" aria-hidden="false" role="status">
+    <div class="site-loader__inner">
+      <div class="site-loader__spinner" aria-hidden="true"></div>
+      <p class="site-loader__text">Loading…</p>
+    </div>
+  </div>
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="container site-header__inner">
@@ -67,7 +73,7 @@
           <span class="page-hero__chip page-hero__chip--1">100% EV</span>
           <span class="page-hero__chip page-hero__chip--2">Helmet included</span>
           <div class="page-hero__illustration-wrap motion-item" data-animation="fadeInUp" data-animate-on-load>
-            <img class="page-hero__illustration" src="assets/images/heroes/hero-fleet.svg" alt="" width="480" height="360" decoding="async">
+            <img class="page-hero__illustration" data-theme-hero="fleet" src="assets/images/heroes/hero-fleet.svg" alt="KD Captain fleet illustration" width="480" height="360" decoding="async">
           </div>
         </div>
       </div>
@@ -81,97 +87,8 @@
           <p class="section-desc">Choose eco-friendly electric or reliable petrol scooties — all helmet-ready at Kolkata hubs.</p>
         </header>
 
-        <div class="fleet-category motion-item" data-animation="fadeInUp">
-          <div class="fleet-category__header">
-            <span class="fleet-category__badge">Electric</span>
-            <h3 class="fleet-category__title">Electric Scooters</h3>
-          </div>
-          <div class="fleet-grid">
-            <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="100">
-              <span class="fleet-card__badge">Best Value</span>
-              <div class="fleet-card__image"><img src="assets/images/scooter-lite.svg" alt="City EV" width="200" height="200" loading="lazy"></div>
-              <div class="fleet-card__header"><h3 class="fleet-card__name">City EV</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-              <div class="fleet-card__divider"></div>
-              <div class="fleet-card__specs fleet-card__specs--quad">
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Range</div><div class="fleet-card__spec-value">60 km</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Top Speed</div><div class="fleet-card__spec-value">45 km/h</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Battery</div><div class="fleet-card__spec-value">Li-ion</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Ideal For</div><div class="fleet-card__spec-value">Campus</div></div>
-              </div>
-              <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-            </article>
-            <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="200">
-              <div class="fleet-card__image"><img src="assets/images/scooter-classic.svg" alt="Daily EV" width="200" height="200" loading="lazy"></div>
-              <div class="fleet-card__header"><h3 class="fleet-card__name">Daily EV</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-              <div class="fleet-card__divider"></div>
-              <div class="fleet-card__specs fleet-card__specs--quad">
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Range</div><div class="fleet-card__spec-value">80 km</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Top Speed</div><div class="fleet-card__spec-value">55 km/h</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Battery</div><div class="fleet-card__spec-value">Li-ion</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Ideal For</div><div class="fleet-card__spec-value">Office</div></div>
-              </div>
-              <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-            </article>
-            <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="300">
-              <span class="fleet-card__badge">Premium</span>
-              <div class="fleet-card__image"><img src="assets/images/scooter-pro.svg" alt="Long Range EV" width="200" height="200" loading="lazy"></div>
-              <div class="fleet-card__header"><h3 class="fleet-card__name">Long Range EV</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-              <div class="fleet-card__divider"></div>
-              <div class="fleet-card__specs fleet-card__specs--quad">
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Range</div><div class="fleet-card__spec-value">100 km</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Top Speed</div><div class="fleet-card__spec-value">65 km/h</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Battery</div><div class="fleet-card__spec-value">Li-ion+</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Ideal For</div><div class="fleet-card__spec-value">Long routes</div></div>
-              </div>
-              <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-            </article>
-          </div>
-        </div>
-
-        <div class="fleet-category motion-item" data-animation="fadeInUp" data-delay="100">
-          <div class="fleet-category__header">
-            <span class="fleet-category__badge fleet-category__badge--petrol">Petrol</span>
-            <h3 class="fleet-category__title">Petrol Scooters</h3>
-          </div>
-          <div class="fleet-grid">
-            <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="100">
-              <div class="fleet-card__image"><img src="assets/images/scooter-classic.svg" alt="City Petrol" width="200" height="200" loading="lazy"></div>
-              <div class="fleet-card__header"><h3 class="fleet-card__name">City Petrol</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-              <div class="fleet-card__divider"></div>
-              <div class="fleet-card__specs fleet-card__specs--quad">
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Engine</div><div class="fleet-card__spec-value">110cc</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Mileage</div><div class="fleet-card__spec-value">45 km/l</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Fuel</div><div class="fleet-card__spec-value">Petrol</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Ideal For</div><div class="fleet-card__spec-value">Errands</div></div>
-              </div>
-              <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-            </article>
-            <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="200">
-              <div class="fleet-card__image"><img src="assets/images/scooter-lite.svg" alt="Classic Petrol" width="200" height="200" loading="lazy"></div>
-              <div class="fleet-card__header"><h3 class="fleet-card__name">Classic Petrol</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-              <div class="fleet-card__divider"></div>
-              <div class="fleet-card__specs fleet-card__specs--quad">
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Engine</div><div class="fleet-card__spec-value">100cc</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Mileage</div><div class="fleet-card__spec-value">50 km/l</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Fuel</div><div class="fleet-card__spec-value">Petrol</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Ideal For</div><div class="fleet-card__spec-value">Daily use</div></div>
-              </div>
-              <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-            </article>
-            <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="300">
-              <span class="fleet-card__badge fleet-card__badge--petrol">Premium</span>
-              <div class="fleet-card__image"><img src="assets/images/scooter-pro.svg" alt="Premium Petrol" width="200" height="200" loading="lazy"></div>
-              <div class="fleet-card__header"><h3 class="fleet-card__name">Premium Petrol</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-              <div class="fleet-card__divider"></div>
-              <div class="fleet-card__specs fleet-card__specs--quad">
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Engine</div><div class="fleet-card__spec-value">125cc</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Mileage</div><div class="fleet-card__spec-value">42 km/l</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Fuel</div><div class="fleet-card__spec-value">Petrol</div></div>
-                <div class="fleet-card__spec"><div class="fleet-card__spec-label">Ideal For</div><div class="fleet-card__spec-value">Business</div></div>
-              </div>
-              <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-            </article>
-          </div>
+        <div data-fleet-cards data-fleet-mode="full" aria-live="polite">
+          <p class="fleet-grid__loading">Loading fleet…</p>
         </div>
       </div>
     </section>
@@ -223,9 +140,12 @@
     </div>
   </footer>
   <a href="https://wa.me/917980108587" class="fab fab--whatsapp" target="_blank" rel="noopener" aria-label="Book Now — Contact Us"><span class="theme-icon theme-icon--phone theme-icon--fab fab__icon" aria-hidden="true"></span><span class="fab__text">Book Now</span></a>
+  <script src="js/loader.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/pricing.js"></script>
+  <script src="js/fleet.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -44,6 +44,13 @@
 </head>
 <body>
 
+  <div id="site-loader" class="site-loader is-visible" aria-hidden="false" role="status">
+    <div class="site-loader__inner">
+      <div class="site-loader__spinner" aria-hidden="true"></div>
+      <p class="site-loader__text">Loading…</p>
+    </div>
+  </div>
+
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="container site-header__inner">
@@ -87,12 +94,20 @@
           <div class="hero__visual">
             <svg class="hero__deco motion-item" data-animation="rotateIn" data-animate-on-load viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#FF5A0A" stroke-width="3" stroke-dasharray="8 8"/></svg>
             <div class="hero__visual-frame">
-              <img class="hero__visual-main motion-item" data-animation="zoomIn" data-animate-on-load src="assets/logos/og-image.svg" alt="Electric scooty for urban commuting in Kolkata" width="400" height="480" fetchpriority="high">
+              <img class="hero__visual-main motion-item" data-animation="zoomIn" data-animate-on-load data-theme-hero="home" src="assets/logos/og-image.svg" alt="Electric scooty for urban commuting in Kolkata" width="400" height="480" fetchpriority="high">
             </div>
           </div>
         </div>
         <div class="booking-bar motion-item" data-animation="fadeInUp" data-animate-on-load data-delay="400">
           <form class="booking-bar__form" action="#" method="post">
+            <div class="form-group">
+              <label for="booking-name">Your Name</label>
+              <input type="text" id="booking-name" name="name" required autocomplete="name" placeholder="Full name">
+            </div>
+            <div class="form-group">
+              <label for="booking-phone">Phone</label>
+              <input type="tel" id="booking-phone" name="phone" required autocomplete="tel" placeholder="+91 98765 43210">
+            </div>
             <div class="form-group">
               <label for="pickup-area">Pickup Area</label>
               <select id="pickup-area" name="area" required>
@@ -107,22 +122,15 @@
             </div>
             <div class="form-group">
               <label for="pickup-date">Pickup Date</label>
-              <input type="date" id="pickup-date" name="pickup" required>
+              <input type="date" id="pickup-date" name="pickupDate" required>
             </div>
             <div class="form-group">
               <label for="return-date">Return Date</label>
-              <input type="date" id="return-date" name="return" required>
+              <input type="date" id="return-date" name="returnDate" required>
             </div>
             <button type="submit" class="btn btn--primary btn--lg">Book Now</button>
           </form>
         </div>
-      </div>
-    </section>
-
-    <section class="promo-banner" aria-label="Special offer">
-      <div class="container promo-banner__inner motion-item" data-animation="fadeInUp">
-        <span class="promo-banner__icon" aria-hidden="true">âš¡</span>
-        <p class="promo-banner__text">Ride 1 KM for less than <strong>20 Paise</strong></p>
       </div>
     </section>
 
@@ -216,31 +224,8 @@
           </div>
           <a href="fleet.html" class="btn btn--outline btn--sm">All vehicles <span class="btn__icon"><img src="assets/icons/icon-arrow-right.svg" alt="" width="16" height="16"></span></a>
         </header>
-        <div class="fleet-grid">
-          <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="100">
-            <span class="fleet-card__badge">Electric</span>
-            <div class="fleet-card__image"><img src="assets/images/scooter-classic.svg" alt="Electric scooty" width="200" height="200" loading="lazy"></div>
-            <div class="fleet-card__header"><h3 class="fleet-card__name">City EV</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-            <div class="fleet-card__divider"></div>
-            <p class="fleet-card__usage">Eco-friendly electric rides for daily commutes</p>
-            <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-          </article>
-          <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="200">
-            <span class="fleet-card__badge fleet-card__badge--petrol">Petrol</span>
-            <div class="fleet-card__image"><img src="assets/images/scooter-pro.svg" alt="Petrol scooty" width="200" height="200" loading="lazy"></div>
-            <div class="fleet-card__header"><h3 class="fleet-card__name">City Petrol</h3><p class="fleet-card__price">From <span data-price-formatted="daily">â‚¹299</span>/day</p></div>
-            <div class="fleet-card__divider"></div>
-            <p class="fleet-card__usage">Reliable petrol scooties for longer routes</p>
-            <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-          </article>
-          <article class="fleet-card motion-item" data-animation="fadeInUp" data-delay="300">
-            <span class="fleet-card__badge">Best Value</span>
-            <div class="fleet-card__image"><img src="assets/images/scooter-lite.svg" alt="Budget scooty" width="200" height="200" loading="lazy"></div>
-            <div class="fleet-card__header"><h3 class="fleet-card__name">Budget Ride</h3><p class="fleet-card__price">From <span data-price-formatted="shortRide">â‚¹150</span> / 2 hrs</p></div>
-            <div class="fleet-card__divider"></div>
-            <p class="fleet-card__usage">Perfect for quick errands and short trips</p>
-            <a href="contact.html" class="btn btn--primary btn--lg">Book Now</a>
-          </article>
+        <div class="fleet-grid" data-fleet-cards data-fleet-mode="teaser" data-fleet-limit="3" aria-live="polite">
+          <p class="fleet-grid__loading">Loading fleet…</p>
         </div>
       </div>
     </section>
@@ -252,6 +237,7 @@
           <h2 class="section-title">Plans that fit your ride</h2>
           <p class="section-desc">Affordable rates for students, professionals, and daily commuters across Kolkata.</p>
         </header>
+        <p class="pricing-marketing-line motion-item" data-animation="fadeInUp">Ride 1km in less than 20 paisa</p>
         <div class="pricing-grid pricing-grid--4" data-pricing-cards aria-live="polite">
           <p class="pricing-grid__loading">Loading pricingâ€¦</p>
         </div>
@@ -370,9 +356,12 @@
     <span class="theme-icon theme-icon--phone theme-icon--fab fab__icon" aria-hidden="true"></span>
     <span class="fab__text">Book Now</span>
   </a>
+  <script src="js/loader.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/pricing.js"></script>
+  <script src="js/fleet.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

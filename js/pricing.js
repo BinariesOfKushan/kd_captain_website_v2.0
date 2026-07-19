@@ -186,10 +186,15 @@
   }
 
   function refreshPricing() {
-    return fetchPricing().then(function (data) {
+    var loader = window.KDCaptainLoader;
+    var request = fetchPricing().then(function (data) {
       applyPricing(data);
+      document.querySelectorAll("[data-pricing-cards]").forEach(function (container) {
+        container.classList.add("is-loaded");
+      });
       return data;
     });
+    return loader && loader.track ? loader.track(request, "Loading pricing…") : request;
   }
 
   function pricingMatches(a, b) {

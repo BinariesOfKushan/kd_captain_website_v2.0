@@ -18,5 +18,7 @@ window.KDCaptainConfig = {
     viewUrl: "https://docs.google.com/spreadsheets/d/1WFYBRBkz8iT__LfiSb05dZmqIpT_-LR6Gqqj3cksyGw/edit#gid=0",
     refreshMinutes: 5
   },
-  contactApi: "/api/contact"
+  contactApi: "/api/contact",
+  bookingApi: "/api/bookings",
+  fleetApi: "/api/fleet"
 };

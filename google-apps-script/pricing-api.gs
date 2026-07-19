@@ -5,6 +5,8 @@
  *   WebsiteSettings — key | value
  *   PricingCards      — key | title | price | duration | description | features | buttonText | buttonLink | featured | active | sortOrder
  *   Enquiries         — id | name | phone | email | subject | message | status | createdAt
+ *   Bookings          — id | area | pickupDate | returnDate | name | phone | status | createdAt
+ *   FleetCards        — id | name | category | badge | imageUrl | dailyPrice | weeklyPrice | monthlyPrice | hourlyPrice | specs | description | active | featured | sortOrder
  *   BotLogs           — ip | reason | timestamp
  *
  * Script properties: ADMIN_KEY (default kdcaptain2026), NOTIFY_EMAIL (optional)
@@ -14,8 +16,11 @@
 var CARD_HEADERS = ["key", "title", "price", "duration", "description", "features", "buttonText", "buttonLink", "featured", "active", "sortOrder"];
 var SETTINGS_HEADERS = ["key", "value"];
 var ENQUIRY_HEADERS = ["id", "name", "phone", "email", "subject", "message", "status", "createdAt"];
+var BOOKING_HEADERS = ["id", "area", "pickupDate", "returnDate", "name", "phone", "status", "createdAt"];
+var FLEET_HEADERS = ["id", "name", "category", "badge", "imageUrl", "dailyPrice", "weeklyPrice", "monthlyPrice", "hourlyPrice", "specs", "description", "active", "featured", "sortOrder"];
 var BOTLOG_HEADERS = ["ip", "reason", "timestamp"];
 var ENQUIRY_STATUSES = ["New", "Contacted", "Closed"];
+var BOOKING_STATUSES = ["New", "Contacted", "Confirmed", "Closed"];
 
 var DEFAULT_CARDS = [
   { key: "monthly", title: "Monthly Plan", price: 6500, duration: "30 Days", description: "Maximum savings for long-term riders.", features: ["Best monthly rate", "Priority booking", "Dedicated support"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 1 },
@@ -55,8 +60,18 @@ var DEFAULT_SETTINGS = {
   socialInstagram: "",
   socialYoutube: "",
   socialTwitter: "",
-  socialLinkedin: ""
+  socialLinkedin: "",
+  activeTheme: "theme1"
 };
+
+var DEFAULT_FLEET = [
+  { id: "city-ev", name: "City EV", category: "electric", badge: "Best Value", imageUrl: "assets/images/scooter-lite.svg", dailyPrice: 299, weeklyPrice: 2500, monthlyPrice: 6500, hourlyPrice: 150, specs: '[{"label":"Range","value":"60 km"},{"label":"Top Speed","value":"45 km/h"},{"label":"Battery","value":"Li-ion"},{"label":"Ideal For","value":"Campus"}]', description: "Eco-friendly electric rides for daily commutes", active: true, featured: true, sortOrder: 1 },
+  { id: "daily-ev", name: "Daily EV", category: "electric", badge: "", imageUrl: "assets/images/scooter-classic.svg", dailyPrice: 299, weeklyPrice: 2500, monthlyPrice: 6500, hourlyPrice: 150, specs: '[{"label":"Range","value":"80 km"},{"label":"Top Speed","value":"55 km/h"},{"label":"Battery","value":"Li-ion"},{"label":"Ideal For","value":"Office"}]', description: "Reliable electric scooter for everyday Kolkata rides", active: true, featured: false, sortOrder: 2 },
+  { id: "long-range-ev", name: "Long Range EV", category: "electric", badge: "Premium", imageUrl: "assets/images/scooter-pro.svg", dailyPrice: 299, weeklyPrice: 2500, monthlyPrice: 6500, hourlyPrice: 150, specs: '[{"label":"Range","value":"100 km"},{"label":"Top Speed","value":"65 km/h"},{"label":"Battery","value":"Li-ion+"},{"label":"Ideal For","value":"Long routes"}]', description: "Extended range for longer commutes", active: true, featured: false, sortOrder: 3 },
+  { id: "city-petrol", name: "City Petrol", category: "petrol", badge: "", imageUrl: "assets/images/scooter-classic.svg", dailyPrice: 299, weeklyPrice: 2500, monthlyPrice: 6500, hourlyPrice: 150, specs: '[{"label":"Engine","value":"110cc"},{"label":"Mileage","value":"45 km/l"},{"label":"Fuel","value":"Petrol"},{"label":"Ideal For","value":"Errands"}]', description: "Reliable petrol scooties for longer routes", active: true, featured: false, sortOrder: 4 },
+  { id: "classic-petrol", name: "Classic Petrol", category: "petrol", badge: "", imageUrl: "assets/images/scooter-lite.svg", dailyPrice: 299, weeklyPrice: 2500, monthlyPrice: 6500, hourlyPrice: 150, specs: '[{"label":"Engine","value":"100cc"},{"label":"Mileage","value":"50 km/l"},{"label":"Fuel","value":"Petrol"},{"label":"Ideal For","value":"Daily use"}]', description: "Budget-friendly petrol option", active: true, featured: false, sortOrder: 5 },
+  { id: "premium-petrol", name: "Premium Petrol", category: "petrol", badge: "Premium", imageUrl: "assets/images/scooter-pro.svg", dailyPrice: 299, weeklyPrice: 2500, monthlyPrice: 6500, hourlyPrice: 150, specs: '[{"label":"Engine","value":"125cc"},{"label":"Mileage","value":"42 km/l"},{"label":"Fuel","value":"Petrol"},{"label":"Ideal For","value":"Business"}]', description: "Premium petrol scooter for business rides", active: true, featured: false, sortOrder: 6 }
+];
 
 function doGet(e) {
   e = e || { parameter: {} };
@@ -79,6 +94,21 @@ function doGet(e) {
       }));
     }
 
+    if (action === "bookings") {
+      assertAdminKey(e.parameter.adminKey);
+      return jsonResponse(listBookings({
+        page: e.parameter.page,
+        limit: e.parameter.limit,
+        search: e.parameter.search,
+        status: e.parameter.status,
+        dateFrom: e.parameter.dateFrom
+      }));
+    }
+
+    if (action === "fleet") {
+      return jsonResponse(readFleetPayload());
+    }
+
     return jsonResponse(readPricingPayload());
   } catch (err) {
     return jsonResponse({
@@ -98,6 +128,10 @@ function doPost(e) {
 
     if (action === "contact") {
       return jsonResponse(submitEnquiry(body));
+    }
+
+    if (action === "booking") {
+      return jsonResponse(submitBooking(body));
     }
 
     if (action === "saveSettings") {
@@ -126,6 +160,17 @@ function doPost(e) {
     if (action === "updateEnquiry") {
       assertAdminKey(body.adminKey);
       return jsonResponse(updateEnquiry(body.id, body.status));
+    }
+
+    if (action === "updateBooking") {
+      assertAdminKey(body.adminKey);
+      return jsonResponse(updateBooking(body.id, body.status));
+    }
+
+    if (action === "saveFleet") {
+      assertAdminKey(body.adminKey);
+      var fleetItems = writeFleetCards(body.items || []);
+      return jsonResponse({ success: true, items: fleetItems, source: "google-sheets-live" });
     }
 
     return jsonResponse({ error: "Unknown action" });
@@ -615,6 +660,202 @@ function logBotRejection(ip, reason) {
   }
 }
 
+function submitBooking(body) {
+  var area = String(body.area || "").trim();
+  var pickupDate = String(body.pickupDate || "").trim();
+  var returnDate = String(body.returnDate || "").trim();
+  var name = String(body.name || "").trim();
+  var phone = String(body.phone || "").trim();
+
+  if (!area) throw new Error("Pickup area is required");
+  if (!pickupDate) throw new Error("Pickup date is required");
+  if (!returnDate) throw new Error("Return date is required");
+  if (!name || name.length < 2) throw new Error("Name is required");
+  if (!phone || phone.length < 8) throw new Error("Valid phone is required");
+
+  var sheet = getOrCreateSheet("Bookings");
+  ensureHeaders(sheet, BOOKING_HEADERS);
+  var createdAt = new Date().toISOString();
+  var id = generateBookingId(sheet, createdAt);
+  sheet.appendRow([id, area, pickupDate, returnDate, name, phone, "New", createdAt]);
+
+  try {
+    var notifyEmail = PropertiesService.getScriptProperties().getProperty("NOTIFY_EMAIL") || "business@omgananayaka.in";
+    MailApp.sendEmail({
+      to: notifyEmail,
+      subject: "KD Captain Booking — " + name + " — " + area,
+      htmlBody: "<p><strong>ID:</strong> " + escapeHtml(id) + "</p>" +
+        "<p><strong>Name:</strong> " + escapeHtml(name) + "</p>" +
+        "<p><strong>Phone:</strong> " + escapeHtml(phone) + "</p>" +
+        "<p><strong>Area:</strong> " + escapeHtml(area) + "</p>" +
+        "<p><strong>Pickup:</strong> " + escapeHtml(pickupDate) + "</p>" +
+        "<p><strong>Return:</strong> " + escapeHtml(returnDate) + "</p>" +
+        "<p><em>Received: " + createdAt + "</em></p>"
+    });
+  } catch (mailErr) {
+    Logger.log("Booking email failed: " + mailErr);
+  }
+
+  return { success: true, id: id, message: "Booking request received. KD Captain will confirm your scooty shortly.", createdAt: createdAt };
+}
+
+function listBookings(params) {
+  params = params || {};
+  var page = Math.max(1, parseInt(params.page, 10) || 1);
+  var limit = Math.min(100, Math.max(1, parseInt(params.limit, 10) || 20));
+  var search = String(params.search || "").trim().toLowerCase();
+  var status = String(params.status || "").trim();
+  var dateFrom = String(params.dateFrom || "").trim();
+
+  var sheet = getOrCreateSheet("Bookings");
+  ensureHeaders(sheet, BOOKING_HEADERS);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { items: [], total: 0, page: page, limit: limit };
+
+  var values = readSheetRows(sheet, 2, BOOKING_HEADERS.length);
+  var items = values.map(rowToBooking).filter(Boolean);
+
+  if (status) items = items.filter(function (item) { return String(item.status).toLowerCase() === status.toLowerCase(); });
+  if (dateFrom) {
+    var fromTs = Date.parse(dateFrom);
+    if (!isNaN(fromTs)) items = items.filter(function (item) { return Date.parse(item.createdAt) >= fromTs; });
+  }
+  if (search) {
+    items = items.filter(function (item) {
+      var haystack = [item.id, item.area, item.name, item.phone, item.pickupDate, item.returnDate].join(" ").toLowerCase();
+      return haystack.indexOf(search) !== -1;
+    });
+  }
+
+  items.sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); });
+  var total = items.length;
+  var start = (page - 1) * limit;
+  return { items: items.slice(start, start + limit), total: total, page: page, limit: limit };
+}
+
+function updateBooking(id, status) {
+  var bookingId = String(id || "").trim();
+  var nextStatus = String(status || "").trim();
+  if (!bookingId) throw new Error("Booking id is required");
+  if (BOOKING_STATUSES.indexOf(nextStatus) === -1) throw new Error("Invalid booking status");
+
+  var sheet = getOrCreateSheet("Bookings");
+  ensureHeaders(sheet, BOOKING_HEADERS);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) throw new Error("Booking not found");
+
+  var values = readSheetRows(sheet, 2, BOOKING_HEADERS.length);
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0]).trim() === bookingId) {
+      sheet.getRange(i + 2, 7).setValue(nextStatus);
+      return { success: true, booking: rowToBooking(sheet.getRange(i + 2, 1, i + 2, BOOKING_HEADERS.length).getValues()[0]) };
+    }
+  }
+  throw new Error("Booking not found");
+}
+
+function rowToBooking(row) {
+  if (!row || !row.length) return null;
+  var id = String(row[0] || "").trim();
+  if (!id) return null;
+  return {
+    id: id,
+    area: String(row[1] || "").trim(),
+    pickupDate: String(row[2] || "").trim(),
+    returnDate: String(row[3] || "").trim(),
+    name: String(row[4] || "").trim(),
+    phone: String(row[5] || "").trim(),
+    status: String(row[6] || "New").trim(),
+    createdAt: normalizeTimestamp(row[7])
+  };
+}
+
+function generateBookingId(sheet, createdAt) {
+  var date = new Date(createdAt);
+  var prefix = "BKG-" + Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyyMMdd") + "-";
+  var lastRow = sheet.getLastRow();
+  var maxSeq = 0;
+  if (lastRow >= 2) {
+    readSheetRows(sheet, 2, 1).forEach(function (row) {
+      var id = String(row[0] || "");
+      if (id.indexOf(prefix) === 0) {
+        var seq = parseInt(id.slice(prefix.length), 10);
+        if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
+      }
+    });
+  }
+  return prefix + padNumber(maxSeq + 1, 4);
+}
+
+function readFleetPayload() {
+  return { items: readFleetCards(), source: "google-sheets-live", updatedAt: new Date().toISOString() };
+}
+
+function readFleetCards() {
+  var sheet = getOrCreateSheet("FleetCards");
+  ensureHeaders(sheet, FLEET_HEADERS);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    writeFleetCards(DEFAULT_FLEET);
+    return DEFAULT_FLEET.slice();
+  }
+  var values = readSheetRows(sheet, 2, FLEET_HEADERS.length);
+  var items = values.map(rowToFleet).filter(function (item) {
+    return item && item.active !== false && String(item.active).toLowerCase() !== "no";
+  });
+  items.sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
+  return items.length ? items : DEFAULT_FLEET.slice();
+}
+
+function writeFleetCards(items) {
+  var sheet = getOrCreateSheet("FleetCards");
+  ensureHeaders(sheet, FLEET_HEADERS);
+  var rows = (items || []).map(function (item, index) {
+    return [
+      String(item.id || ("fleet-" + (index + 1))).trim(),
+      String(item.name || "").trim(),
+      String(item.category || "electric").trim(),
+      String(item.badge || "").trim(),
+      String(item.imageUrl || "assets/images/scooter-classic.svg").trim(),
+      Number(item.dailyPrice) || 0,
+      Number(item.weeklyPrice) || 0,
+      Number(item.monthlyPrice) || 0,
+      Number(item.hourlyPrice) || 0,
+      typeof item.specs === "string" ? item.specs : JSON.stringify(item.specs || []),
+      String(item.description || "").trim(),
+      item.active === false || String(item.active).toLowerCase() === "no" ? "no" : "yes",
+      item.featured ? "yes" : "no",
+      Number(item.sortOrder) || index + 1
+    ];
+  });
+  writeSheetRows(sheet, 2, FLEET_HEADERS.length, rows);
+  return readFleetCards();
+}
+
+function rowToFleet(row) {
+  if (!row || !row.length) return null;
+  var id = String(row[0] || "").trim();
+  if (!id) return null;
+  var specs = [];
+  try { specs = JSON.parse(String(row[9] || "[]")); } catch (e) { specs = []; }
+  return {
+    id: id,
+    name: String(row[1] || "").trim(),
+    category: String(row[2] || "electric").trim(),
+    badge: String(row[3] || "").trim(),
+    imageUrl: String(row[4] || "").trim(),
+    dailyPrice: Number(row[5]) || 0,
+    weeklyPrice: Number(row[6]) || 0,
+    monthlyPrice: Number(row[7]) || 0,
+    hourlyPrice: Number(row[8]) || 0,
+    specs: specs,
+    description: String(row[10] || "").trim(),
+    active: String(row[11] || "yes").toLowerCase() !== "no",
+    featured: String(row[12] || "").toLowerCase() === "yes",
+    sortOrder: Number(row[13]) || 0
+  };
+}
+
 function setupKdCaptainSheets() {
   writeSettings(DEFAULT_SETTINGS);
 
@@ -628,14 +869,20 @@ function setupKdCaptainSheets() {
 
   ensureHeaders(getOrCreateSheet("BotLogs"), BOTLOG_HEADERS);
 
+  var bookingsSheet = getOrCreateSheet("Bookings");
+  ensureHeaders(bookingsSheet, BOOKING_HEADERS);
+
+  writeFleetCards(DEFAULT_FLEET);
+
   Logger.log(JSON.stringify({
     success: true,
     cards: cards.length,
+    fleet: DEFAULT_FLEET.length,
     settings: Object.keys(DEFAULT_SETTINGS).length,
-    sheets: ["WebsiteSettings", "PricingCards", "Enquiries", "BotLogs"]
+    sheets: ["WebsiteSettings", "PricingCards", "Enquiries", "Bookings", "FleetCards", "BotLogs"]
   }));
 
-  return { cards: cards, settings: DEFAULT_SETTINGS };
+  return { cards: cards, fleet: DEFAULT_FLEET, settings: DEFAULT_SETTINGS };
 }
 
 function ensureHeaders(sheet, headers) {

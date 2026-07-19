@@ -3,6 +3,15 @@
 
   var cachedSettings = null;
 
+  var HERO_ATTR_MAP = {
+    home: "heroHomeUrl",
+    pricing: "heroPricingUrl",
+    fleet: "heroFleetUrl",
+    contact: "heroContactUrl",
+    about: "heroAboutUrl",
+    faq: "heroFaqUrl"
+  };
+
   function logSettings(event, detail) {
     if (typeof console !== "undefined" && console.log) {
       console.log("[KDCaptainSettings]", event, detail !== undefined ? detail : "");
@@ -24,6 +33,11 @@
       headerColor: "#FFFFFF",
       footerColor: "#0A2A66",
       cardBackground: "#FAFAFB",
+      textColor: "#5A6478",
+      mutedColor: "#8B95A8",
+      borderColor: "#0A2A6620",
+      accentTint: "#FF5A0A1A",
+      accentDark: "#E04E08",
       footerCopyright: "KD Captain — Kolkata EV Rentals. All rights reserved.",
       footerText: "KD Captain — Kolkata EV Rentals. All rights reserved.",
       phone1: cfg.phone || "+917980108587",
@@ -43,12 +57,20 @@
       socialYoutube: "",
       socialTwitter: "",
       socialLinkedin: "",
+      activeTheme: "theme1",
       siteUrl: cfg.siteUrl || "https://kdcaptain.in"
     };
   }
 
+  function mergeTheme(settings) {
+    if (window.KDCaptainThemes && window.KDCaptainThemes.mergeThemeIntoSettings) {
+      return window.KDCaptainThemes.mergeThemeIntoSettings(settings);
+    }
+    return settings;
+  }
+
   function normalizeSettings(settings) {
-    var s = Object.assign({}, getDefaults(), settings || {});
+    var s = mergeTheme(Object.assign({}, getDefaults(), settings || {}));
     s.facebook = s.facebook || s.socialFacebook || "";
     s.instagram = s.instagram || s.socialInstagram || "";
     s.youtube = s.youtube || s.socialYoutube || "";
@@ -62,7 +84,7 @@
 
   function fetchSettings() {
     if (cachedSettings) return Promise.resolve(cachedSettings);
-    return fetch("/api/settings?t=" + Date.now(), { cache: "no-store" })
+    var request = fetch("/api/settings?t=" + Date.now(), { cache: "no-store" })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         var settings = normalizeSettings(data.settings || {});
@@ -72,13 +94,16 @@
       })
       .catch(function (err) {
         logSettings("fallback", err.message);
-        cachedSettings = { settings: getDefaults(), source: "default" };
+        cachedSettings = { settings: normalizeSettings(getDefaults()), source: "default" };
         return cachedSettings;
       });
+    var loader = window.KDCaptainLoader;
+    return loader && loader.track ? loader.track(request, "Loading site…") : request;
   }
 
   function applyTheme(settings) {
     var root = document.documentElement;
+    root.setAttribute("data-theme", settings.activeTheme || "theme1");
     root.style.setProperty("--color-secondary", settings.primaryColor);
     root.style.setProperty("--color-accent", settings.secondaryColor);
     root.style.setProperty("--color-button", settings.buttonColor);
@@ -86,11 +111,13 @@
     root.style.setProperty("--color-footer", settings.footerColor);
     root.style.setProperty("--color-primary", settings.cardBackground);
     root.style.setProperty("--color-card-bg", settings.cardBackground);
-    root.style.setProperty("--color-accent-dark", settings.secondaryColor);
+    root.style.setProperty("--color-text", settings.textColor || "#5A6478");
+    root.style.setProperty("--color-muted", settings.mutedColor || "#8B95A8");
+    root.style.setProperty("--color-accent-dark", settings.accentDark || settings.secondaryColor);
     root.style.setProperty("--icon-primary", settings.primaryColor);
     root.style.setProperty("--icon-accent", settings.secondaryColor);
-    root.style.setProperty("--color-accent-tint", hexWithAlpha(settings.secondaryColor, 0.1));
-    root.style.setProperty("--color-border", hexWithAlpha(settings.primaryColor, 0.12));
+    root.style.setProperty("--color-accent-tint", settings.accentTint || hexWithAlpha(settings.secondaryColor, 0.1));
+    root.style.setProperty("--color-border", settings.borderColor || hexWithAlpha(settings.primaryColor, 0.12));
 
     var header = document.querySelector(".site-header");
     if (header) header.style.backgroundColor = settings.headerColor;
@@ -99,6 +126,14 @@
 
     var themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.setAttribute("content", settings.secondaryColor);
+  }
+
+  function applyThemeAssets(settings) {
+    document.querySelectorAll("[data-theme-hero]").forEach(function (img) {
+      var slot = img.getAttribute("data-theme-hero");
+      var key = HERO_ATTR_MAP[slot];
+      if (key && settings[key]) img.src = settings[key];
+    });
   }
 
   function hexWithAlpha(hex, alpha) {
@@ -132,9 +167,10 @@
     });
 
     var ogImage = document.querySelector('meta[property="og:image"]');
-    if (ogImage) ogImage.setAttribute("content", settings.siteUrl + "/" + settings.ogImageUrl.replace(/^\//, ""));
+    if (ogImage) ogImage.setAttribute("content", settings.siteUrl + "/" + String(settings.ogImageUrl || "").replace(/^\//, ""));
 
     document.title = document.title.replace(/KD Captain[^|]*/i, settings.companyName + " ");
+    applyThemeAssets(settings);
   }
 
   function applyContact(settings) {
@@ -256,6 +292,7 @@
     fetchSettings: fetchSettings,
     applySettings: applySettings,
     getDefaults: getDefaults,
+    normalizeSettings: normalizeSettings,
     clearCache: function () { cachedSettings = null; }
   };
 })();

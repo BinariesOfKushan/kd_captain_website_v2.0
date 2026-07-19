@@ -23,6 +23,12 @@
   <link rel="icon" href="assets/logos/favicon.svg" type="image/svg+xml">
 </head>
 <body>
+  <div id="site-loader" class="site-loader is-visible" aria-hidden="false" role="status">
+    <div class="site-loader__inner">
+      <div class="site-loader__spinner" aria-hidden="true"></div>
+      <p class="site-loader__text">Loading…</p>
+    </div>
+  </div>
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="container site-header__inner">
@@ -66,16 +72,9 @@
         <div class="page-hero__visual">
           <span class="page-hero__chip page-hero__chip--1">No booking fee</span>
           <div class="page-hero__illustration-wrap motion-item" data-animation="fadeInUp" data-animate-on-load>
-            <img class="page-hero__illustration" src="assets/images/heroes/hero-pricing.svg" alt="KD Captain pricing plans illustration" width="480" height="360" decoding="async">
+            <img class="page-hero__illustration" data-theme-hero="pricing" src="assets/images/heroes/hero-pricing-ev.svg" alt="KD Captain EV rental illustration" width="480" height="360" decoding="async">
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="promo-banner" aria-label="Special offer">
-      <div class="container promo-banner__inner motion-item" data-animation="fadeInUp">
-        <span class="promo-banner__icon" aria-hidden="true">âš¡</span>
-        <p class="promo-banner__text">Ride 1 KM for less than <strong>20 Paise</strong></p>
       </div>
     </section>
 
@@ -86,6 +85,7 @@
           <h2 class="section-title">Plans that fit your ride</h2>
           <p class="section-desc">No booking fees. All plans include helmet. Prices valid across Kolkata hubs.</p>
         </header>
+        <p class="pricing-marketing-line motion-item" data-animation="fadeInUp">Ride 1km in less than 20 paisa</p>
         <div class="pricing-grid pricing-grid--4" data-pricing-cards aria-live="polite">
           <p class="pricing-grid__loading">Loading pricingâ€¦</p>
         </div>
@@ -162,7 +162,9 @@
     </div>
   </footer>
   <a href="https://wa.me/917980108587" class="fab fab--whatsapp" target="_blank" rel="noopener" aria-label="Book Now — Contact Us"><span class="theme-icon theme-icon--phone theme-icon--fab fab__icon" aria-hidden="true"></span><span class="fab__text">Book Now</span></a>
+  <script src="js/loader.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/pricing.js"></script>
   <script src="js/main.js"></script>

@@ -23,6 +23,12 @@
   <link rel="icon" href="assets/logos/favicon.svg" type="image/svg+xml">
 </head>
 <body>
+  <div id="site-loader" class="site-loader is-visible" aria-hidden="false" role="status">
+    <div class="site-loader__inner">
+      <div class="site-loader__spinner" aria-hidden="true"></div>
+      <p class="site-loader__text">Loading…</p>
+    </div>
+  </div>
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="container site-header__inner">
@@ -81,7 +87,7 @@
             <p class="section-label">Who we are</p>
             <h2 class="section-title">Rental service built for Kolkata</h2>
             <p class="section-desc" style="max-width:none;margin-bottom:1rem;">KD Captain is a local electric mobility startup focused exclusively on Kolkata. We make clean, affordable scooty rentals accessible to students, professionals, and families — without the hassle of ownership.</p>
-            <p>Our fleet of 100+ electric scooties is maintained daily at six neighbourhood hubs. Every ride includes a helmet, basic insurance, and transparent pricing with zero booking fees.</p>
+            <p>Our fleet of 100+ electric scooties is maintained daily at six neighbourhood hubs. Every ride includes a helmet and transparent pricing with zero booking fees.</p>
             <a href="fleet.html" class="btn btn--primary btn--md" style="margin-top:1.5rem;">Discover our fleet</a>
           </div>
         </div>
@@ -198,7 +204,9 @@
     </div>
   </footer>
   <a href="https://wa.me/917980108587" class="fab fab--whatsapp" target="_blank" rel="noopener" aria-label="Book Now — Contact Us"><span class="theme-icon theme-icon--phone theme-icon--fab fab__icon" aria-hidden="true"></span><span class="fab__text">Book Now</span></a>
+  <script src="js/loader.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/main.js"></script>
 </body>

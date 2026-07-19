@@ -29,7 +29,8 @@ const DEFAULT_SETTINGS = {
   socialInstagram: "",
   socialYoutube: "",
   socialTwitter: "",
-  socialLinkedin: ""
+  socialLinkedin: "",
+  activeTheme: "theme1"
 };
 
 function getWebAppUrl() {

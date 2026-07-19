@@ -19,6 +19,8 @@ const pricingHandler = require("./api/pricing");
 const contactHandler = require("./api/contact");
 const settingsHandler = require("./api/settings");
 const enquiriesHandler = require("./api/enquiries");
+const bookingsHandler = require("./api/bookings");
+const fleetHandler = require("./api/fleet");
 
 function mountApiRoute(urlPath, handler, req, res) {
   readBody(req)
@@ -123,6 +125,16 @@ var server = http.createServer(function (req, res) {
     return;
   }
 
+  if (urlPath === "/api/bookings") {
+    mountApiRoute(urlPath, bookingsHandler, req, res);
+    return;
+  }
+
+  if (urlPath === "/api/fleet") {
+    mountApiRoute(urlPath, fleetHandler, req, res);
+    return;
+  }
+
   if (urlPath === "/api/pricing") {
     readBody(req)
       .then(function (body) {
@@ -156,6 +168,8 @@ server.listen(PORT, function () {
   console.log("Settings API: http://localhost:" + PORT + "/api/settings");
   console.log("Enquiries API: http://localhost:" + PORT + "/api/enquiries");
   console.log("Contact API: http://localhost:" + PORT + "/api/contact");
+  console.log("Bookings API: http://localhost:" + PORT + "/api/bookings");
+  console.log("Fleet API: http://localhost:" + PORT + "/api/fleet");
 });
 
 server.on("error", function (err) {

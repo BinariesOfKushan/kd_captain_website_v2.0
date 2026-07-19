@@ -192,7 +192,58 @@
   if (bookingForm) {
     bookingForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      setFormStatus(bookingForm, "Booking request received. KD Captain will confirm your scooty shortly.");
+      var submitBtn = bookingForm.querySelector('button[type="submit"]');
+      var cfg = window.KDCaptainConfig || {};
+      var payload = {
+        area: (bookingForm.querySelector('[name="area"]') || {}).value || "",
+        pickupDate: (bookingForm.querySelector('[name="pickupDate"], [name="pickup"]') || {}).value || "",
+        returnDate: (bookingForm.querySelector('[name="returnDate"], [name="return"]') || {}).value || "",
+        name: (bookingForm.querySelector('[name="name"]') || {}).value || "",
+        phone: (bookingForm.querySelector('[name="phone"]') || {}).value || ""
+      };
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.dataset.originalText = submitBtn.textContent;
+        submitBtn.textContent = "Submitting…";
+      }
+      setFormStatus(bookingForm, "Submitting your booking request…", false);
+
+      var loader = window.KDCaptainLoader;
+      var request = fetch(cfg.bookingApi || "/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.text().then(function (text) {
+            var data;
+            try { data = JSON.parse(text); } catch (err) {
+              throw new Error(res.status === 404 ? "Booking API not found. Run npm start for local testing." : "Invalid server response");
+            }
+            if (!res.ok || !data.success) throw new Error(data.error || "Could not submit booking");
+            return data;
+          });
+        })
+        .then(function (data) {
+          setFormStatus(bookingForm, data.message || "Booking request received. KD Captain will confirm your scooty shortly.");
+          bookingForm.reset();
+          var today = new Date().toISOString().split("T")[0];
+          bookingForm.querySelectorAll('input[type="date"]').forEach(function (input) {
+            input.setAttribute("min", today);
+          });
+        })
+        .catch(function (err) {
+          setFormStatus(bookingForm, err.message || "Could not submit booking. Please call or WhatsApp us.", true);
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = submitBtn.dataset.originalText || "Book Now";
+          }
+        });
+
+      if (loader && loader.track) loader.track(request, "Submitting booking…");
     });
   }
 

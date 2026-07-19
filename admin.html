@@ -15,6 +15,13 @@
 </head>
 <body class="admin-page">
 
+  <div id="site-loader" class="site-loader is-visible" aria-hidden="false" role="status">
+    <div class="site-loader__inner">
+      <div class="site-loader__spinner" aria-hidden="true"></div>
+      <p class="site-loader__text">Loading…</p>
+    </div>
+  </div>
+
   <div id="admin-login-screen" class="admin-login">
     <div class="admin-login__card">
       <a href="index.html" class="admin-login__back">&larr; Back to website</a>
@@ -48,6 +55,18 @@
         <button type="button" class="admin-sidebar__link admin-sidebar__link--active" data-section="pricing">
           <span class="admin-nav-icon admin-nav-icon--pricing" aria-hidden="true"></span>
           Pricing Cards
+        </button>
+        <button type="button" class="admin-sidebar__link" data-section="bookings">
+          <span class="admin-nav-icon admin-nav-icon--bookings" aria-hidden="true"></span>
+          Booking Requests
+        </button>
+        <button type="button" class="admin-sidebar__link" data-section="fleet">
+          <span class="admin-nav-icon admin-nav-icon--fleet" aria-hidden="true"></span>
+          Fleet Management
+        </button>
+        <button type="button" class="admin-sidebar__link" data-section="theme">
+          <span class="admin-nav-icon admin-nav-icon--theme" aria-hidden="true"></span>
+          Theme Settings
         </button>
         <button type="button" class="admin-sidebar__link" data-section="website-settings">
           <span class="admin-nav-icon admin-nav-icon--settings" aria-hidden="true"></span>
@@ -220,11 +239,145 @@
         </section>
       </div>
 
+      <!-- Bookings -->
+      <div id="section-bookings" class="admin-section" hidden>
+        <header class="admin-header">
+          <div class="admin-header__top">
+            <div>
+              <p class="admin-header__eyebrow">KD Captain Admin</p>
+              <h1 class="admin-header__title">Booking Requests</h1>
+            </div>
+            <div id="admin-bookings-meta" class="admin-meta" aria-live="polite">
+              <span class="admin-meta__dot" aria-hidden="true"></span>
+              <span>Total: —</span>
+            </div>
+          </div>
+          <p class="admin-header__desc">Homepage booking bar submissions from the <strong>Bookings</strong> sheet.</p>
+        </header>
+        <section class="admin-panel">
+          <div class="admin-enquiries-toolbar">
+            <div class="form-group admin-enquiries-toolbar__search">
+              <label for="bkg-search" class="visually-hidden">Search bookings</label>
+              <input type="search" id="bkg-search" placeholder="Search name, phone, area…">
+            </div>
+            <div class="form-group">
+              <label for="bkg-status">Status</label>
+              <select id="bkg-status">
+                <option value="">All statuses</option>
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bkg-date-from">From date</label>
+              <input type="date" id="bkg-date-from">
+            </div>
+            <button type="button" id="bkg-filter-btn" class="btn btn--primary btn--sm">Apply Filters</button>
+            <button type="button" id="bkg-refresh-btn" class="btn btn--outline btn--sm">Refresh</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="admin-bookings-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Area</th>
+                  <th>Pickup</th>
+                  <th>Return</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-body">
+                <tr><td colspan="8" class="admin-table__empty">Loading bookings…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="admin-pagination">
+            <button type="button" id="bkg-prev-btn" class="btn btn--outline btn--sm" disabled>&larr; Previous</button>
+            <span id="bkg-page-info">Page 1</span>
+            <button type="button" id="bkg-next-btn" class="btn btn--outline btn--sm" disabled>Next &rarr;</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Fleet -->
+      <div id="section-fleet" class="admin-section" hidden>
+        <header class="admin-header">
+          <div class="admin-header__top">
+            <div>
+              <p class="admin-header__eyebrow">KD Captain Admin</p>
+              <h1 class="admin-header__title">Fleet Management</h1>
+            </div>
+          </div>
+          <p class="admin-header__desc">Manage vehicles shown on the homepage and fleet page — stored in the <strong>FleetCards</strong> sheet.</p>
+        </header>
+        <section class="admin-panel">
+          <div class="admin-panel__header">
+            <h2 class="admin-panel__title">Fleet Cards</h2>
+            <button type="button" id="admin-fleet-add-btn" class="btn btn--outline btn--sm">+ Add Vehicle</button>
+          </div>
+          <form id="admin-fleet-form">
+            <div id="admin-fleet-container"></div>
+            <div class="admin-panel__actions">
+              <button type="submit" id="admin-fleet-save-btn" class="btn btn--primary btn--md">Save Fleet</button>
+              <button type="button" id="admin-fleet-refresh-btn" class="btn btn--outline btn--md">Refresh from Sheet</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Theme -->
+      <div id="section-theme" class="admin-section" hidden>
+        <header class="admin-header">
+          <div class="admin-header__top">
+            <div>
+              <p class="admin-header__eyebrow">KD Captain Admin</p>
+              <h1 class="admin-header__title">Theme Settings</h1>
+            </div>
+          </div>
+          <p class="admin-header__desc">Switch between the Blue/Orange and Yellow/Charcoal themes. Selection is saved in <strong>WebsiteSettings</strong>.</p>
+        </header>
+        <section class="admin-panel">
+          <form id="admin-theme-form">
+            <div id="admin-theme-preview" class="admin-theme-preview">
+              <div class="admin-theme-preview__header">KD Captain Header Preview</div>
+              <div class="admin-theme-preview__card">
+                <p>Sample card with accent button</p>
+                <button type="button" class="btn btn--primary btn--sm">Book Now</button>
+              </div>
+              <div class="admin-theme-preview__footer">Footer preview</div>
+            </div>
+            <fieldset class="admin-card-editor">
+              <legend>Select Theme</legend>
+              <div class="admin-theme-options">
+                <label class="admin-theme-option">
+                  <input type="radio" name="activeTheme" value="theme1" checked>
+                  <span>Theme 1 — Blue / Orange (KD Captain)</span>
+                </label>
+                <label class="admin-theme-option">
+                  <input type="radio" name="activeTheme" value="theme2">
+                  <span>Theme 2 — Yellow / Charcoal</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="admin-panel__actions">
+              <button type="submit" id="admin-theme-save-btn" class="btn btn--primary btn--md">Save Theme</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
     </main>
   </div>
 
   <div id="admin-toast" class="admin-toast" aria-live="polite" aria-atomic="true"></div>
+  <script src="js/loader.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/pricing.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/admin.js"></script>
