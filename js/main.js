@@ -202,11 +202,6 @@
         phone: (bookingForm.querySelector('[name="phone"]') || {}).value || ""
       };
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.dataset.originalText = submitBtn.textContent;
-        submitBtn.textContent = "Submitting…";
-      }
       setFormStatus(bookingForm, "Submitting your booking request…", false);
 
       var loader = window.KDCaptainLoader;
@@ -235,15 +230,10 @@
         })
         .catch(function (err) {
           setFormStatus(bookingForm, err.message || "Could not submit booking. Please call or WhatsApp us.", true);
-        })
-        .finally(function () {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = submitBtn.dataset.originalText || "Book Now";
-          }
         });
 
-      if (loader && loader.track) loader.track(request, "Submitting booking…");
+      if (loader && loader.trackButton) loader.trackButton(submitBtn, request, "Submitting…");
+      else request;
     });
   }
 

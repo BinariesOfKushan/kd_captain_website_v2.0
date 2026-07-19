@@ -25,7 +25,15 @@
       heroFleetUrl: "assets/images/heroes/hero-fleet.svg",
       heroContactUrl: "assets/images/heroes/hero-contact.svg",
       heroAboutUrl: "assets/images/heroes/hero-about.svg",
-      heroFaqUrl: "assets/images/heroes/hero-faq.svg"
+      heroFaqUrl: "assets/images/heroes/hero-faq.svg",
+      featureIcons: {
+        "feature-zero-fee.svg": "assets/icons/feature-zero-fee.svg",
+        "feature-booking.svg": "assets/icons/feature-booking.svg",
+        "feature-locations.svg": "assets/icons/feature-locations.svg",
+        "feature-fleet.svg": "assets/icons/feature-fleet.svg",
+        "icon-arrow-right.svg": "assets/icons/icon-arrow-right.svg",
+        "icon-stars.svg": "assets/icons/icon-stars.svg"
+      }
     },
     theme2: {
       id: "theme2",
@@ -50,22 +58,46 @@
       heroFleetUrl: "assets/images/heroes/hero-fleet-theme2.svg",
       heroContactUrl: "assets/images/heroes/hero-contact-theme2.svg",
       heroAboutUrl: "assets/images/heroes/hero-about-theme2.svg",
-      heroFaqUrl: "assets/images/heroes/hero-faq-theme2.svg"
+      heroFaqUrl: "assets/images/heroes/hero-faq-theme2.svg",
+      featureIcons: {
+        "feature-zero-fee.svg": "assets/icons/feature-zero-fee-theme2.svg",
+        "feature-booking.svg": "assets/icons/feature-booking-theme2.svg",
+        "feature-locations.svg": "assets/icons/feature-locations-theme2.svg",
+        "feature-fleet.svg": "assets/icons/feature-fleet-theme2.svg",
+        "icon-arrow-right.svg": "assets/icons/icon-arrow-right-theme2.svg",
+        "icon-stars.svg": "assets/icons/icon-stars-theme2.svg"
+      }
     }
   };
+
+  var CONTENT_KEYS = [
+    "companyName", "tagline", "footerText", "footerCopyright",
+    "phone1", "phone1Display", "phone2", "phone2Display", "phone3", "phone3Display",
+    "whatsapp", "email", "address", "facebook", "instagram", "youtube",
+    "socialFacebook", "socialInstagram", "socialYoutube", "socialTwitter", "socialLinkedin",
+    "siteUrl", "activeTheme"
+  ];
 
   function getThemePreset(themeId) {
     return THEME_PRESETS[themeId] || THEME_PRESETS.theme1;
   }
 
   function mergeThemeIntoSettings(settings) {
-    var themeId = settings.activeTheme || "theme1";
+    var base = settings || {};
+    var themeId = base.activeTheme === "theme2" ? "theme2" : "theme1";
     var preset = getThemePreset(themeId);
-    return Object.assign({}, settings, preset, { activeTheme: themeId });
+    var merged = Object.assign({}, preset, { activeTheme: themeId });
+    CONTENT_KEYS.forEach(function (key) {
+      if (base[key] !== undefined && base[key] !== null && String(base[key]).trim() !== "") {
+        merged[key] = base[key];
+      }
+    });
+    return merged;
   }
 
   global.KDCaptainThemes = {
     PRESETS: THEME_PRESETS,
+    CONTENT_KEYS: CONTENT_KEYS,
     getThemePreset: getThemePreset,
     mergeThemeIntoSettings: mergeThemeIntoSettings
   };

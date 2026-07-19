@@ -187,6 +187,7 @@
 
   function refreshPricing() {
     var loader = window.KDCaptainLoader;
+    var section = document.querySelector("[data-pricing-cards]");
     var request = fetchPricing().then(function (data) {
       applyPricing(data);
       document.querySelectorAll("[data-pricing-cards]").forEach(function (container) {
@@ -194,7 +195,9 @@
       });
       return data;
     });
-    return loader && loader.track ? loader.track(request, "Loading pricing…") : request;
+    if (loader && loader.trackSection && section) return loader.trackSection(section, request);
+    if (loader && loader.trackInitial) return loader.trackInitial(request);
+    return request;
   }
 
   function pricingMatches(a, b) {

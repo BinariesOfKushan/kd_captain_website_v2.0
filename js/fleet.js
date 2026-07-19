@@ -97,8 +97,7 @@
   }
 
   function fetchFleet() {
-    var loader = window.KDCaptainLoader;
-    var request = fetch("/api/fleet?t=" + Date.now(), { cache: "no-store" })
+    return fetch("/api/fleet?t=" + Date.now(), { cache: "no-store" })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         return { items: data.items || [], source: data.source || "default" };
@@ -106,19 +105,23 @@
       .catch(function () {
         return { items: [], source: "default" };
       });
-    return loader && loader.track ? loader.track(request, "Loading fleet…") : request;
   }
 
   function initFleet() {
     var containers = document.querySelectorAll("[data-fleet-cards]");
     if (!containers.length) return;
 
-    fetchFleet().then(function (data) {
+    var loader = window.KDCaptainLoader;
+    var section = containers[0];
+    var request = fetchFleet().then(function (data) {
       containers.forEach(function (container) {
         renderFleetInto(container, data.items, { showSpecs: container.getAttribute("data-fleet-mode") === "full" });
         container.classList.add("is-loaded");
       });
     });
+
+    if (loader && loader.trackSection) loader.trackSection(section, request);
+    else request;
   }
 
   if (document.readyState === "loading") {

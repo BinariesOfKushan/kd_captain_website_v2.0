@@ -1,26 +1,29 @@
 (function (global) {
   "use strict";
 
+  var isAdminPage = document.body.classList.contains("admin-page");
   var loaderEl = null;
-  var pending = 0;
   var pageReady = false;
+  var pendingInitial = 0;
 
   function getLoader() {
     if (!loaderEl) loaderEl = document.getElementById("site-loader");
     return loaderEl;
   }
 
-  function show(message) {
+  function showPageLoader(message) {
+    if (isAdminPage) return;
     var el = getLoader();
     if (!el) return;
     var text = el.querySelector(".site-loader__text");
     if (text && message) text.textContent = message;
     el.classList.add("is-visible");
+    el.classList.remove("is-hidden");
     el.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-loading");
   }
 
-  function hide() {
+  function hidePageLoader() {
     var el = getLoader();
     if (!el) return;
     el.classList.remove("is-visible");
@@ -30,28 +33,69 @@
     document.body.classList.add("is-loaded");
   }
 
-  function maybeHide() {
-    if (pageReady && pending <= 0) {
-      window.setTimeout(hide, 120);
+  function maybeHidePageLoader() {
+    if (isAdminPage) {
+      hidePageLoader();
+      return;
+    }
+    if (pageReady && pendingInitial <= 0) {
+      window.setTimeout(hidePageLoader, 120);
     }
   }
 
-  function track(promise, message) {
-    pending += 1;
-    if (message) show(message);
-    return Promise.resolve(promise)
-      .finally(function () {
-        pending -= 1;
-        maybeHide();
-      });
+  function trackInitial(promise) {
+    if (isAdminPage) return Promise.resolve(promise);
+    pendingInitial += 1;
+    showPageLoader("Loading…");
+    return Promise.resolve(promise).finally(function () {
+      pendingInitial -= 1;
+      maybeHidePageLoader();
+    });
+  }
+
+  function trackSection(container, promise) {
+    if (!container) return Promise.resolve(promise);
+    container.classList.add("is-section-loading");
+    container.setAttribute("aria-busy", "true");
+    return Promise.resolve(promise).finally(function () {
+      container.classList.remove("is-section-loading");
+      container.removeAttribute("aria-busy");
+    });
+  }
+
+  function trackButton(button, promise, loadingText) {
+    if (!button) return Promise.resolve(promise);
+    var original = button.textContent;
+    button.disabled = true;
+    button.classList.add("btn--loading");
+    if (loadingText) button.textContent = loadingText;
+    return Promise.resolve(promise).finally(function () {
+      button.disabled = false;
+      button.classList.remove("btn--loading");
+      button.textContent = original;
+    });
+  }
+
+  function track(promise, message, options) {
+    options = options || {};
+    if (options.section) return trackSection(options.section, promise);
+    if (options.button) return trackButton(options.button, promise, message);
+    if (options.fullPage) return trackInitial(promise);
+    if (isAdminPage) return Promise.resolve(promise);
+    return trackInitial(promise);
   }
 
   function markPageReady() {
     pageReady = true;
-    maybeHide();
+    if (isAdminPage) hidePageLoader();
+    else maybeHidePageLoader();
   }
 
-  show("Loading…");
+  if (!isAdminPage) {
+    showPageLoader("Loading…");
+  } else {
+    hidePageLoader();
+  }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", markPageReady);
@@ -60,9 +104,12 @@
   }
 
   global.KDCaptainLoader = {
-    show: show,
-    hide: hide,
+    show: showPageLoader,
+    hide: hidePageLoader,
     track: track,
+    trackInitial: trackInitial,
+    trackSection: trackSection,
+    trackButton: trackButton,
     markPageReady: markPageReady
   };
 })(window);

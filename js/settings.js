@@ -98,7 +98,7 @@
         return cachedSettings;
       });
     var loader = window.KDCaptainLoader;
-    return loader && loader.track ? loader.track(request, "Loading site…") : request;
+    return loader && loader.trackInitial ? loader.trackInitial(request) : request;
   }
 
   function applyTheme(settings) {
@@ -132,7 +132,35 @@
     document.querySelectorAll("[data-theme-hero]").forEach(function (img) {
       var slot = img.getAttribute("data-theme-hero");
       var key = HERO_ATTR_MAP[slot];
-      if (key && settings[key]) img.src = settings[key];
+      if (key && settings[key]) {
+        img.src = settings[key];
+        img.removeAttribute("hidden");
+      }
+    });
+  }
+
+  function applyThemeIcons(settings) {
+    var preset = window.KDCaptainThemes ? window.KDCaptainThemes.getThemePreset(settings.activeTheme || "theme1") : null;
+    var iconMap = (preset && preset.featureIcons) || {};
+    document.querySelectorAll("[data-theme-icon]").forEach(function (img) {
+      var iconKey = img.getAttribute("data-theme-icon");
+      if (iconKey && iconMap[iconKey]) img.src = iconMap[iconKey];
+    });
+    document.querySelectorAll('img[src*="assets/icons/"]').forEach(function (img) {
+      var file = img.getAttribute("src").split("/").pop();
+      if (file && iconMap[file]) img.src = iconMap[file];
+    });
+  }
+
+  function applyThemeDecorations(settings) {
+    document.querySelectorAll(".page-hero__ring circle, .hero__deco circle").forEach(function (node) {
+      var stroke = node.getAttribute("stroke");
+      if (stroke && (stroke.toUpperCase() === "#FF5A0A" || stroke.toUpperCase() === "#FCC233")) {
+        node.setAttribute("stroke", settings.secondaryColor);
+      }
+      if (stroke && (stroke.toUpperCase() === "#0A2A66" || stroke.toUpperCase() === "#26273C")) {
+        node.setAttribute("stroke", settings.primaryColor);
+      }
     });
   }
 
@@ -171,6 +199,8 @@
 
     document.title = document.title.replace(/KD Captain[^|]*/i, settings.companyName + " ");
     applyThemeAssets(settings);
+    applyThemeIcons(settings);
+    applyThemeDecorations(settings);
   }
 
   function applyContact(settings) {

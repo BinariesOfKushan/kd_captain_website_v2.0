@@ -389,7 +389,7 @@
         populateSettingsForm(currentSettings);
         if (window.KDCaptainSettings) {
           window.KDCaptainSettings.clearCache();
-          window.KDCaptainSettings.applySettings({ settings: currentSettings });
+          window.KDCaptainSettings.applySettings({ settings: window.KDCaptainSettings.normalizeSettings(currentSettings) });
         }
         showToast("Website settings saved to Google Sheets.");
         return data;
@@ -451,6 +451,7 @@
   function loadEnquiries() {
     if (!enquiriesBody) return;
     enquiriesBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">Loading enquiries…</td></tr>';
+    var section = enquiriesBody.closest(".admin-panel") || enquiriesBody.closest(".admin-table-wrap");
 
     var params = new URLSearchParams({
       page: String(enquiriesPage),
@@ -461,7 +462,8 @@
       t: String(Date.now())
     });
 
-    fetch("/api/enquiries?" + params.toString(), {
+    var loader = window.KDCaptainLoader;
+    var request = fetch("/api/enquiries?" + params.toString(), {
       headers: { "X-Admin-Key": adminKey }
     })
       .then(function (r) {
@@ -480,6 +482,9 @@
         enquiriesBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">' + escapeHtml(err.message) + "</td></tr>";
         showToast(err.message || "Could not load enquiries.", true);
       });
+
+    if (loader && loader.trackSection && section) loader.trackSection(section, request);
+    else request;
   }
 
   function updateEnquiryStatus(id, status, selectEl) {
@@ -592,6 +597,7 @@
   function loadBookings() {
     if (!bookingsBody) return;
     bookingsBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">Loading bookings…</td></tr>';
+    var section = bookingsBody.closest(".admin-panel") || bookingsBody.closest(".admin-table-wrap");
 
     var params = new URLSearchParams({
       page: String(bookingsPage),
@@ -623,7 +629,8 @@
         showToast(err.message || "Could not load bookings.", true);
       });
 
-    if (loader && loader.track) loader.track(request, "Loading bookings…");
+    if (loader && loader.trackSection && section) loader.trackSection(section, request);
+    else request;
   }
 
   function updateBookingStatus(id, status, selectEl) {
@@ -736,6 +743,7 @@
   function loadFleetAdmin() {
     if (!fleetContainer) return;
     fleetContainer.innerHTML = '<p class="admin-table__empty">Loading fleet…</p>';
+    var section = fleetContainer.closest(".admin-panel") || fleetContainer;
     var loader = window.KDCaptainLoader;
     var request = fetch("/api/fleet?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -747,7 +755,9 @@
         fleetContainer.innerHTML = '<p class="admin-table__empty">' + escapeHtml(err.message) + "</p>";
         showToast(err.message || "Could not load fleet.", true);
       });
-    if (loader && loader.track) loader.track(request, "Loading fleet…");
+
+    if (loader && loader.trackSection) loader.trackSection(section, request);
+    else request;
   }
 
   function saveFleet(items, btn) {

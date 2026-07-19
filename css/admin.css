@@ -961,8 +961,7 @@
   font-weight: 600;
 }
 
-.admin-theme-option input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-accent, #FF5A0A);
+.admin-panel,
+.admin-table-wrap {
+  position: relative;
 }
