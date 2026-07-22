@@ -1,4 +1,5 @@
 const { logApi, appsScriptRequest, verifyAdmin, getAdminKey } = require("./_appsScript");
+const { withCache } = require("./_cache");
 
 const DEFAULT_FLEET = [
   { id: "city-ev", name: "City EV", category: "electric", badge: "Best Value", imageUrl: "assets/images/scooter-lite.svg", dailyPrice: 299, weeklyPrice: 2500, monthlyPrice: 6500, hourlyPrice: 150, specs: [{ label: "Range", value: "60 km" }, { label: "Top Speed", value: "45 km/h" }, { label: "Battery", value: "Li-ion" }, { label: "Ideal For", value: "Campus" }], description: "Eco-friendly electric rides for daily commutes", active: true, featured: true, sortOrder: 1 },
@@ -20,7 +21,7 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
     const adminKey = getAdminKey(req);
     let isAdmin = false;
 
@@ -39,8 +40,12 @@ module.exports = async function handler(req, res) {
       query.adminKey = adminKey;
     }
 
+    const cacheKey = isAdmin ? "fleet-admin" : "fleet-public";
+
     try {
-      const data = await appsScriptRequest("GET", null, query);
+      const data = await withCache(cacheKey, 60 * 1000, function () {
+        return appsScriptRequest("GET", null, query);
+      });
       const items = Array.isArray(data.items) ? data.items : DEFAULT_FLEET;
       logApi("fleet-api", "GET success", { count: items.length, admin: isAdmin });
       return res.status(200).json({
@@ -71,6 +76,10 @@ module.exports = async function handler(req, res) {
         adminKey: getAdminKey(req),
         items: items
       });
+
+      const { clearCache } = require("./_cache");
+      clearCache("fleet-public");
+      clearCache("fleet-admin");
 
       logApi("fleet-api", "POST success", { count: (data.items || items).length });
       return res.status(200).json({

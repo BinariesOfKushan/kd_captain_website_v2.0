@@ -31,6 +31,18 @@
   --transition: 0.3s ease;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 *,
 *::before,
 *::after {
@@ -1122,17 +1134,37 @@ ul {
   font-size: 14px;
 }
 
-.site-footer__social { display: flex; gap: 0.75rem; margin-top: 1rem; }
+.page-hero__ring--1 circle {
+  stroke: var(--color-accent);
+}
+
+.page-hero__ring--2 circle {
+  stroke: var(--color-secondary);
+}
+
+.hero__deco circle {
+  stroke: var(--color-accent);
+}
+
+.theme-icon--whatsapp {
+  -webkit-mask-image: url("../assets/icons/social-whatsapp.svg");
+  mask-image: url("../assets/icons/social-whatsapp.svg");
+}
+
+.site-footer__social { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
 
 .site-footer__social a {
   width: 40px;
   height: 40px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   color: var(--color-white);
+  text-decoration: none;
+  font-size: 0;
+  line-height: 0;
   transition: background var(--transition), color var(--transition), transform var(--transition);
 }
 
@@ -1142,44 +1174,16 @@ ul {
   transform: translateY(-2px);
 }
 
-.site-footer__social-icon {
+.site-footer__social-icon-img {
   display: block;
   width: 18px;
   height: 18px;
-  background-color: currentColor;
-  -webkit-mask: center / contain no-repeat;
-  mask: center / contain no-repeat;
-}
-
-.site-footer__social-icon--facebook {
-  -webkit-mask-image: url("../assets/icons/social-facebook.svg");
-  mask-image: url("../assets/icons/social-facebook.svg");
-}
-
-.site-footer__social-icon--instagram {
-  -webkit-mask-image: url("../assets/icons/social-instagram.svg");
-  mask-image: url("../assets/icons/social-instagram.svg");
-}
-
-.site-footer__social-icon--youtube {
-  -webkit-mask-image: url("../assets/icons/social-youtube.svg");
-  mask-image: url("../assets/icons/social-youtube.svg");
-}
-
-.site-footer__social-icon--link {
-  -webkit-mask-image: url("../assets/icons/icon-arrow-right.svg");
-  mask-image: url("../assets/icons/icon-arrow-right.svg");
-}
-
-.site-footer__social a img {
-  width: 16px;
-  height: 16px;
   filter: brightness(0) invert(1);
-  opacity: 0.88;
+  opacity: 0.92;
   transition: opacity var(--transition), filter var(--transition);
 }
 
-.site-footer__social a:hover img {
+.site-footer__social a:hover .site-footer__social-icon-img {
   opacity: 1;
   filter: brightness(0);
 }

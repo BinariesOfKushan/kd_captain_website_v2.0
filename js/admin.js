@@ -5,9 +5,9 @@
   var dashboard = document.getElementById("admin-dashboard");
   var loginForm = document.getElementById("admin-login");
   var loginBtn = document.getElementById("admin-login-btn");
-  var pricingForm = document.getElementById("admin-pricing");
-  var cardsContainer = document.getElementById("admin-cards-container");
-  var saveBtn = document.getElementById("admin-save-btn");
+  var loginError = document.getElementById("admin-login-error");
+  var passwordToggle = document.getElementById("admin-password-toggle");
+  var passwordInput = document.getElementById("admin-key");
   var refreshBtn = document.getElementById("admin-refresh-btn");
   var toastContainer = document.getElementById("admin-toast");
   var lastUpdatedEl = document.getElementById("admin-last-updated");
@@ -38,14 +38,29 @@
   var bkgPrevBtn = document.getElementById("bkg-prev-btn");
   var bkgNextBtn = document.getElementById("bkg-next-btn");
   var bkgPageInfo = document.getElementById("bkg-page-info");
-  var fleetForm = document.getElementById("admin-fleet-form");
-  var fleetContainer = document.getElementById("admin-fleet-container");
-  var fleetSaveBtn = document.getElementById("admin-fleet-save-btn");
+  var pricingBody = document.getElementById("admin-pricing-body");
+  var pricingSearch = document.getElementById("pricing-search");
+  var pricingPrevBtn = document.getElementById("pricing-prev-btn");
+  var pricingNextBtn = document.getElementById("pricing-next-btn");
+  var pricingPageInfo = document.getElementById("pricing-page-info");
+  var pricingAddBtn = document.getElementById("admin-pricing-add-btn");
+  var fleetBody = document.getElementById("admin-fleet-body");
+  var fleetSearch = document.getElementById("fleet-search");
+  var fleetPrevBtn = document.getElementById("fleet-prev-btn");
+  var fleetNextBtn = document.getElementById("fleet-next-btn");
+  var fleetPageInfo = document.getElementById("fleet-page-info");
   var fleetRefreshBtn = document.getElementById("admin-fleet-refresh-btn");
   var fleetAddBtn = document.getElementById("admin-fleet-add-btn");
   var themeForm = document.getElementById("admin-theme-form");
   var themeSaveBtn = document.getElementById("admin-theme-save-btn");
   var themePreview = document.getElementById("admin-theme-preview");
+  var adminModal = document.getElementById("admin-modal");
+  var adminModalTitle = document.getElementById("admin-modal-title");
+  var adminModalBody = document.getElementById("admin-modal-body");
+  var adminModalSave = document.getElementById("admin-modal-save");
+  var confirmModal = document.getElementById("admin-confirm-modal");
+  var confirmBody = document.getElementById("admin-confirm-body");
+  var confirmYes = document.getElementById("admin-confirm-yes");
 
   var adminKey = "";
   var SESSION_KEY = "kdcaptain_admin_session";
@@ -59,7 +74,13 @@
   var bookingsPage = 1;
   var bookingsLimit = 15;
   var bookingsTotal = 0;
+  var pricingPage = 1;
+  var pricingLimit = 10;
+  var fleetPage = 1;
+  var fleetLimit = 10;
   var activeSection = "pricing";
+  var modalContext = null;
+  var confirmCallback = null;
 
   var ENQUIRY_STATUSES = ["New", "Contacted", "Closed"];
   var BOOKING_STATUSES = ["New", "Contacted", "Confirmed", "Closed"];
@@ -123,17 +144,30 @@
     }, 4500);
   }
 
+  function showLoginError(message) {
+    if (!loginError) return;
+    if (!message) {
+      loginError.hidden = true;
+      loginError.textContent = "";
+      return;
+    }
+    loginError.hidden = false;
+    loginError.textContent = message;
+  }
+
   function saveSession(key) {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ key: key, at: Date.now() }));
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ key: key, at: Date.now() }));
+    } catch (e) { /* ignore */ }
   }
 
   function loadSession() {
     try {
-      var raw = sessionStorage.getItem(SESSION_KEY);
+      var raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return null;
       var data = JSON.parse(raw);
       if (!data.key || Date.now() - data.at > SESSION_TTL_MS) {
-        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
         return null;
       }
       return data.key;
@@ -143,11 +177,28 @@
   }
 
   function clearSession() {
-    sessionStorage.removeItem(SESSION_KEY);
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
     adminKey = "";
     if (loginScreen) loginScreen.hidden = false;
     if (dashboard) dashboard.hidden = true;
     if (loginForm) loginForm.reset();
+    showLoginError("");
+  }
+
+  function verifyAdminKey(key) {
+    return fetch("/api/enquiries?page=1&limit=1&t=" + Date.now(), {
+      headers: { "X-Admin-Key": key }
+    }).then(function (r) {
+      if (r.status === 401) throw new Error("INVALID_PASSWORD");
+      if (!r.ok) throw new Error("Could not verify admin access.");
+      return true;
+    });
+  }
+
+  function applyAdminBranding(settings) {
+    if (window.KDCaptainSettings && window.KDCaptainSettings.applySettings) {
+      window.KDCaptainSettings.applySettings({ settings: settings });
+    }
   }
 
   function formatPhoneDisplay(tel) {
@@ -170,14 +221,16 @@
   function unlockDashboard(pricingData, settings) {
     loadPricingIntoDashboard(pricingData);
     populateSettingsForm(settings);
+    applyAdminBranding(normalizeSettingsForForm(settings));
     if (loginScreen) loginScreen.hidden = true;
     if (dashboard) dashboard.hidden = false;
-    showSection("pricing");
+    showSection(activeSection || "pricing");
     showToast(
       pricingData.source === "default" ? "Sheet unavailable — showing fallback data." : "Dashboard loaded from Google Sheets.",
       pricingData.source === "default"
     );
   }
+
   function showSection(name) {
     activeSection = name;
     document.querySelectorAll(".admin-section").forEach(function (section) {
@@ -190,6 +243,7 @@
     if (name === "bookings") loadBookings();
     if (name === "fleet") loadFleetAdmin();
     if (name === "theme") populateThemeForm();
+    if (name === "pricing") renderPricingTable();
   }
 
   document.querySelectorAll(".admin-sidebar__link[data-section]").forEach(function (link) {
@@ -197,6 +251,62 @@
       showSection(link.getAttribute("data-section"));
     });
   });
+
+  /* ── Modals ── */
+
+  function openModal(title, bodyHtml, onSave) {
+    modalContext = { onSave: onSave };
+    if (adminModalTitle) adminModalTitle.textContent = title;
+    if (adminModalBody) adminModalBody.innerHTML = bodyHtml;
+    if (adminModal) adminModal.hidden = false;
+    document.body.classList.add("admin-modal-open");
+  }
+
+  function closeModal() {
+    modalContext = null;
+    if (adminModal) adminModal.hidden = true;
+    if (adminModalBody) adminModalBody.innerHTML = "";
+    document.body.classList.remove("admin-modal-open");
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    confirmCallback = onConfirm;
+    if (document.getElementById("admin-confirm-title")) {
+      document.getElementById("admin-confirm-title").textContent = title;
+    }
+    if (confirmBody) confirmBody.textContent = message;
+    if (confirmModal) confirmModal.hidden = false;
+    document.body.classList.add("admin-modal-open");
+  }
+
+  function closeConfirm() {
+    confirmCallback = null;
+    if (confirmModal) confirmModal.hidden = true;
+    if (!adminModal || adminModal.hidden) document.body.classList.remove("admin-modal-open");
+  }
+
+  if (adminModal) {
+    adminModal.querySelectorAll("[data-modal-close]").forEach(function (el) {
+      el.addEventListener("click", closeModal);
+    });
+  }
+  if (confirmModal) {
+    confirmModal.querySelectorAll("[data-confirm-close]").forEach(function (el) {
+      el.addEventListener("click", closeConfirm);
+    });
+  }
+  if (adminModalSave) {
+    adminModalSave.addEventListener("click", function () {
+      if (!modalContext || !modalContext.onSave) return;
+      modalContext.onSave();
+    });
+  }
+  if (confirmYes) {
+    confirmYes.addEventListener("click", function () {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    });
+  }
 
   /* ── Pricing ── */
 
@@ -244,51 +354,160 @@
     }).join("");
   }
 
-  function renderCardEditors(cards) {
-    if (!cardsContainer) return;
-    cardsContainer.innerHTML = cards.map(function (card, index) {
-      return (
-        '<fieldset class="admin-card-editor" data-card-index="' + index + '">' +
-          '<legend>' + escapeHtml(card.title) + ' <small>(' + escapeHtml(card.key) + ')</small></legend>' +
-          '<div class="admin-form-grid">' +
-            '<div class="form-group"><label>Title</label><input type="text" data-field="title" value="' + escapeHtml(card.title) + '" required></div>' +
-            '<div class="form-group"><label>Price (INR)</label><input type="number" data-field="price" min="0" step="1" value="' + card.price + '" required></div>' +
-            '<div class="form-group"><label>Duration</label><input type="text" data-field="duration" value="' + escapeHtml(card.duration) + '" required></div>' +
-            '<div class="form-group"><label>Button Text</label><input type="text" data-field="buttonText" value="' + escapeHtml(card.buttonText || "Book Now") + '"></div>' +
-            '<div class="form-group admin-form-grid__full"><label>Description</label><textarea data-field="description" rows="2" required>' + escapeHtml(card.description) + '</textarea></div>' +
-            '<div class="form-group admin-form-grid__full"><label>Features (one per line)</label><textarea data-field="features" rows="3">' + escapeHtml((card.features || []).join("\n")) + '</textarea></div>' +
-            '<div class="form-group"><label>Button Link</label><input type="text" data-field="buttonLink" value="' + escapeHtml(card.buttonLink || "contact.html") + '"></div>' +
-            '<div class="form-group"><label><input type="checkbox" data-field="featured"' + (card.featured ? " checked" : "") + '> Featured card</label></div>' +
-          '</div>' +
-        '</fieldset>'
-      );
-    }).join("");
+  function getFilteredPricingCards() {
+    var query = pricingSearch ? pricingSearch.value.trim().toLowerCase() : "";
+    if (!query) return currentCards.slice();
+    return currentCards.filter(function (card) {
+      return [card.key, card.title, card.duration, card.description].join(" ").toLowerCase().indexOf(query) !== -1;
+    });
   }
 
-  function collectCardsFromForm() {
-    var editors = cardsContainer ? cardsContainer.querySelectorAll(".admin-card-editor") : [];
-    return Array.prototype.map.call(editors, function (editor, index) {
-      var base = currentCards[index] || {};
-      function val(field) {
-        var el = editor.querySelector('[data-field="' + field + '"]');
-        if (!el) return base[field];
-        if (el.type === "checkbox") return el.checked;
-        return el.value;
-      }
-      return {
-        key: base.key,
-        title: String(val("title")).trim(),
-        price: Number(val("price")),
-        duration: String(val("duration")).trim(),
-        description: String(val("description")).trim(),
-        features: String(val("features")).split("\n").map(function (f) { return f.trim(); }).filter(Boolean),
-        buttonText: String(val("buttonText")).trim() || "Book Now",
-        buttonLink: String(val("buttonLink")).trim() || "contact.html",
-        featured: !!val("featured"),
-        active: true,
-        sortOrder: index + 1
-      };
+  function updatePricingPagination(total) {
+    var totalPages = Math.max(1, Math.ceil(total / pricingLimit));
+    if (pricingPage > totalPages) pricingPage = totalPages;
+    if (pricingPageInfo) pricingPageInfo.textContent = "Page " + pricingPage + " of " + totalPages;
+    if (pricingPrevBtn) pricingPrevBtn.disabled = pricingPage <= 1;
+    if (pricingNextBtn) pricingNextBtn.disabled = pricingPage >= totalPages;
+  }
+
+  function renderPricingTable() {
+    if (!pricingBody) return;
+    var filtered = getFilteredPricingCards();
+    var totalPages = Math.max(1, Math.ceil(filtered.length / pricingLimit));
+    if (pricingPage > totalPages) pricingPage = totalPages;
+    var start = (pricingPage - 1) * pricingLimit;
+    var pageItems = filtered.slice(start, start + pricingLimit);
+
+    if (!filtered.length) {
+      pricingBody.innerHTML = '<tr><td colspan="7" class="admin-table__empty">No pricing plans found.</td></tr>';
+      updatePricingPagination(0);
+      return;
+    }
+
+    pricingBody.innerHTML = pageItems.map(function (card) {
+      var index = currentCards.indexOf(card);
+      return (
+        "<tr>" +
+          "<td><code>" + escapeHtml(card.key) + "</code></td>" +
+          "<td>" + escapeHtml(card.title) + "</td>" +
+          "<td>₹" + formatINR(card.price) + "</td>" +
+          "<td>" + escapeHtml(card.duration) + "</td>" +
+          "<td>" + (card.featured ? '<span class="admin-badge admin-badge--accent">Yes</span>' : "—") + "</td>" +
+          "<td>" + (card.active !== false ? '<span class="admin-badge admin-badge--success">Active</span>' : '<span class="admin-badge">Inactive</span>') + "</td>" +
+          '<td class="admin-table__actions">' +
+            '<button type="button" class="btn btn--outline btn--xs admin-edit-pricing" data-index="' + index + '">Edit</button>' +
+            '<button type="button" class="btn btn--outline btn--xs admin-delete-pricing" data-index="' + index + '">Delete</button>' +
+          "</td>" +
+        "</tr>"
+      );
+    }).join("");
+
+    pricingBody.querySelectorAll(".admin-edit-pricing").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openPricingModal(Number(btn.getAttribute("data-index")));
+      });
     });
+    pricingBody.querySelectorAll(".admin-delete-pricing").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        confirmDeletePricing(Number(btn.getAttribute("data-index")));
+      });
+    });
+    updatePricingPagination(filtered.length);
+  }
+
+  function pricingModalHtml(card, isNew) {
+    card = card || {};
+    return (
+      '<div class="admin-form-grid">' +
+        '<div class="form-group"><label>Plan Key</label><input type="text" id="modal-pricing-key" value="' + escapeHtml(card.key || "") + '"' + (isNew ? "" : " readonly") + ' required></div>' +
+        '<div class="form-group"><label>Title</label><input type="text" id="modal-pricing-title" value="' + escapeHtml(card.title || "") + '" required></div>' +
+        '<div class="form-group"><label>Price (INR)</label><input type="number" id="modal-pricing-price" min="0" step="1" value="' + Number(card.price || 0) + '" required></div>' +
+        '<div class="form-group"><label>Duration</label><input type="text" id="modal-pricing-duration" value="' + escapeHtml(card.duration || "") + '" required></div>' +
+        '<div class="form-group admin-form-grid__full"><label>Description</label><textarea id="modal-pricing-description" rows="2" required>' + escapeHtml(card.description || "") + '</textarea></div>' +
+        '<div class="form-group admin-form-grid__full"><label>Features (one per line)</label><textarea id="modal-pricing-features" rows="3">' + escapeHtml((card.features || []).join("\n")) + '</textarea></div>' +
+        '<div class="form-group"><label>Button Text</label><input type="text" id="modal-pricing-buttonText" value="' + escapeHtml(card.buttonText || "Book Now") + '"></div>' +
+        '<div class="form-group"><label>Button Link</label><input type="text" id="modal-pricing-buttonLink" value="' + escapeHtml(card.buttonLink || "contact.html") + '"></div>' +
+        '<div class="form-group"><label><input type="checkbox" id="modal-pricing-featured"' + (card.featured ? " checked" : "") + '> Featured</label></div>' +
+        '<div class="form-group"><label><input type="checkbox" id="modal-pricing-active"' + (card.active !== false ? " checked" : "") + '> Active</label></div>' +
+      '</div>'
+    );
+  }
+
+  function readPricingModal(index) {
+    var base = typeof index === "number" && currentCards[index] ? currentCards[index] : {};
+    return {
+      key: String(document.getElementById("modal-pricing-key").value || base.key || "").trim(),
+      title: String(document.getElementById("modal-pricing-title").value || "").trim(),
+      price: Number(document.getElementById("modal-pricing-price").value),
+      duration: String(document.getElementById("modal-pricing-duration").value || "").trim(),
+      description: String(document.getElementById("modal-pricing-description").value || "").trim(),
+      features: String(document.getElementById("modal-pricing-features").value || "").split("\n").map(function (f) { return f.trim(); }).filter(Boolean),
+      buttonText: String(document.getElementById("modal-pricing-buttonText").value || "Book Now").trim(),
+      buttonLink: String(document.getElementById("modal-pricing-buttonLink").value || "contact.html").trim(),
+      featured: document.getElementById("modal-pricing-featured").checked,
+      active: document.getElementById("modal-pricing-active").checked,
+      sortOrder: base.sortOrder || currentCards.length + 1
+    };
+  }
+
+  function openPricingModal(index) {
+    var card = typeof index === "number" ? currentCards[index] : null;
+    var isNew = typeof index !== "number";
+    openModal(isNew ? "Add Pricing Plan" : "Edit Pricing Plan", pricingModalHtml(card, isNew), function () {
+      var updated = readPricingModal(index);
+      if (!updated.key || !updated.title) {
+        showToast("Plan key and title are required.", true);
+        return;
+      }
+      setLoading(adminModalSave, true, "Saving…");
+      var nextCards = currentCards.slice();
+      if (isNew) nextCards.push(updated);
+      else nextCards[index] = updated;
+      savePricingCards(nextCards).then(function () {
+        closeModal();
+      }).finally(function () {
+        setLoading(adminModalSave, false);
+      });
+    });
+  }
+
+  function confirmDeletePricing(index) {
+    var card = currentCards[index];
+    if (!card) return;
+    openConfirm("Delete Pricing Plan", 'Delete "' + card.title + '"? This cannot be undone.', function () {
+      var nextCards = currentCards.slice();
+      nextCards.splice(index, 1);
+      savePricingCards(nextCards);
+    });
+  }
+
+  function savePricingCards(cards) {
+    return fetch("/api/pricing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
+      body: JSON.stringify({ cards: cards })
+    })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var data;
+          try { data = JSON.parse(text); } catch (err) { throw new Error("Invalid server response"); }
+          if (!res.ok || !data.success) throw new Error(data.error || "Save failed");
+          return data;
+        });
+      })
+      .then(function () {
+        return verifyPersistedCards(cards);
+      })
+      .then(function (verified) {
+        if (!verified) throw new Error("Save could not be verified on live sheet.");
+        loadPricingIntoDashboard(verified);
+        showToast("Pricing plans saved successfully.");
+        return verified;
+      })
+      .catch(function (err) {
+        showToast(err.message || "Could not save pricing plans.", true);
+        throw err;
+      });
   }
 
   function loadPricingIntoDashboard(data) {
@@ -297,7 +516,7 @@
     }
     currentCards = data.cards.slice();
     renderStats(currentCards);
-    renderCardEditors(currentCards);
+    renderPricingTable();
     updateLastUpdated(data);
   }
 
@@ -311,7 +530,6 @@
 
   function verifyPersistedCards(expected) {
     return fetchPricing().then(function (fresh) {
-      logAdmin("verification read", fresh);
       if (fresh.source === "default" || fresh.warning) throw new Error("Could not verify save on live sheet");
       if (window.KDCaptainPricing && window.KDCaptainPricing.pricingMatches) {
         if (!window.KDCaptainPricing.pricingMatches(expected, fresh.cards)) {
@@ -388,8 +606,11 @@
         currentSettings = Object.assign({}, settings, data.settings || {});
         populateSettingsForm(currentSettings);
         if (window.KDCaptainSettings) {
-          window.KDCaptainSettings.clearCache();
-          window.KDCaptainSettings.applySettings({ settings: window.KDCaptainSettings.normalizeSettings(currentSettings) });
+          var normalized = window.KDCaptainSettings.normalizeSettings(currentSettings);
+          window.KDCaptainSettings.applySettings({ settings: normalized });
+          if (window.KDCaptainSettings.persistSettings) {
+            window.KDCaptainSettings.persistSettings({ settings: normalized, source: "admin" });
+          }
         }
         showToast("Website settings saved to Google Sheets.");
         return data;
@@ -451,7 +672,6 @@
   function loadEnquiries() {
     if (!enquiriesBody) return;
     enquiriesBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">Loading enquiries…</td></tr>';
-    var section = enquiriesBody.closest(".admin-panel") || enquiriesBody.closest(".admin-table-wrap");
 
     var params = new URLSearchParams({
       page: String(enquiriesPage),
@@ -462,10 +682,7 @@
       t: String(Date.now())
     });
 
-    var loader = window.KDCaptainLoader;
-    var request = fetch("/api/enquiries?" + params.toString(), {
-      headers: { "X-Admin-Key": adminKey }
-    })
+    fetch("/api/enquiries?" + params.toString(), { headers: { "X-Admin-Key": adminKey } })
       .then(function (r) {
         return r.json().then(function (data) {
           if (!r.ok) throw new Error(data.error || "Could not load enquiries");
@@ -482,9 +699,6 @@
         enquiriesBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">' + escapeHtml(err.message) + "</td></tr>";
         showToast(err.message || "Could not load enquiries.", true);
       });
-
-    if (loader && loader.trackSection && section) loader.trackSection(section, request);
-    else request;
   }
 
   function updateEnquiryStatus(id, status, selectEl) {
@@ -531,7 +745,9 @@
 
   function populateThemeForm(settings) {
     settings = settings || currentSettings;
-    var themeId = settings.activeTheme || "theme1";
+    var themeId = window.KDCaptainThemes && window.KDCaptainThemes.detectThemeId
+      ? window.KDCaptainThemes.detectThemeId(settings)
+      : (settings.activeTheme || "theme1");
     document.querySelectorAll('#admin-theme-form input[name="activeTheme"]').forEach(function (radio) {
       radio.checked = radio.value === themeId;
     });
@@ -597,7 +813,6 @@
   function loadBookings() {
     if (!bookingsBody) return;
     bookingsBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">Loading bookings…</td></tr>';
-    var section = bookingsBody.closest(".admin-panel") || bookingsBody.closest(".admin-table-wrap");
 
     var params = new URLSearchParams({
       page: String(bookingsPage),
@@ -608,10 +823,7 @@
       t: String(Date.now())
     });
 
-    var loader = window.KDCaptainLoader;
-    var request = fetch("/api/bookings?" + params.toString(), {
-      headers: { "X-Admin-Key": adminKey }
-    })
+    fetch("/api/bookings?" + params.toString(), { headers: { "X-Admin-Key": adminKey } })
       .then(function (r) {
         return r.json().then(function (data) {
           if (!r.ok) throw new Error(data.error || "Could not load bookings");
@@ -628,9 +840,6 @@
         bookingsBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">' + escapeHtml(err.message) + "</td></tr>";
         showToast(err.message || "Could not load bookings.", true);
       });
-
-    if (loader && loader.trackSection && section) loader.trackSection(section, request);
-    else request;
   }
 
   function updateBookingStatus(id, status, selectEl) {
@@ -660,48 +869,66 @@
 
   /* ── Fleet ── */
 
-  function renderFleetEditors(items) {
-    if (!fleetContainer) return;
-    if (!items.length) {
-      fleetContainer.innerHTML = '<p class="admin-table__empty">No fleet cards yet. Add a vehicle to get started.</p>';
+  function getFilteredFleet() {
+    var query = fleetSearch ? fleetSearch.value.trim().toLowerCase() : "";
+    if (!query) return currentFleet.slice();
+    return currentFleet.filter(function (item) {
+      return [item.id, item.name, item.category, item.badge, item.description].join(" ").toLowerCase().indexOf(query) !== -1;
+    });
+  }
+
+  function updateFleetPagination(total) {
+    var totalPages = Math.max(1, Math.ceil(total / fleetLimit));
+    if (fleetPage > totalPages) fleetPage = totalPages;
+    if (fleetPageInfo) fleetPageInfo.textContent = "Page " + fleetPage + " of " + totalPages;
+    if (fleetPrevBtn) fleetPrevBtn.disabled = fleetPage <= 1;
+    if (fleetNextBtn) fleetNextBtn.disabled = fleetPage >= totalPages;
+  }
+
+  function renderFleetTable() {
+    if (!fleetBody) return;
+    var filtered = getFilteredFleet();
+    var totalPages = Math.max(1, Math.ceil(filtered.length / fleetLimit));
+    if (fleetPage > totalPages) fleetPage = totalPages;
+    var start = (fleetPage - 1) * fleetLimit;
+    var pageItems = filtered.slice(start, start + fleetLimit);
+
+    if (!filtered.length) {
+      fleetBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">No fleet vehicles found.</td></tr>';
+      updateFleetPagination(0);
       return;
     }
 
-    fleetContainer.innerHTML = items.map(function (item, index) {
-      var specsText = Array.isArray(item.specs)
-        ? item.specs.map(function (spec) { return spec.label + ": " + spec.value; }).join("\n")
-        : String(item.specs || "");
+    fleetBody.innerHTML = pageItems.map(function (item) {
+      var index = currentFleet.indexOf(item);
       return (
-        '<fieldset class="admin-card-editor" data-fleet-index="' + index + '">' +
-          '<legend>' + escapeHtml(item.name || "Vehicle") + ' <small>(' + escapeHtml(item.id || "new") + ')</small></legend>' +
-          '<div class="admin-form-grid">' +
-            '<div class="form-group"><label>Vehicle ID</label><input type="text" data-field="id" value="' + escapeHtml(item.id) + '" required></div>' +
-            '<div class="form-group"><label>Vehicle Name</label><input type="text" data-field="name" value="' + escapeHtml(item.name) + '" required></div>' +
-            '<div class="form-group"><label>Category</label><select data-field="category"><option value="electric"' + (item.category === "electric" ? " selected" : "") + '>Electric</option><option value="petrol"' + (item.category === "petrol" ? " selected" : "") + '>Petrol</option></select></div>' +
-            '<div class="form-group"><label>Badge</label><input type="text" data-field="badge" value="' + escapeHtml(item.badge || "") + '"></div>' +
-            '<div class="form-group admin-form-grid__full"><label>Image URL</label><input type="text" data-field="imageUrl" value="' + escapeHtml(item.imageUrl || "") + '"></div>' +
-            '<div class="form-group"><label>Daily Price</label><input type="number" data-field="dailyPrice" min="0" step="1" value="' + Number(item.dailyPrice || 0) + '"></div>' +
-            '<div class="form-group"><label>Weekly Price</label><input type="number" data-field="weeklyPrice" min="0" step="1" value="' + Number(item.weeklyPrice || 0) + '"></div>' +
-            '<div class="form-group"><label>Monthly Price</label><input type="number" data-field="monthlyPrice" min="0" step="1" value="' + Number(item.monthlyPrice || 0) + '"></div>' +
-            '<div class="form-group"><label>Hourly Price</label><input type="number" data-field="hourlyPrice" min="0" step="1" value="' + Number(item.hourlyPrice || 0) + '"></div>' +
-            '<div class="form-group admin-form-grid__full"><label>Description</label><textarea data-field="description" rows="2">' + escapeHtml(item.description || "") + '</textarea></div>' +
-            '<div class="form-group admin-form-grid__full"><label>Specs (label: value, one per line)</label><textarea data-field="specs" rows="3">' + escapeHtml(specsText) + '</textarea></div>' +
-            '<div class="form-group"><label><input type="checkbox" data-field="active"' + (item.active !== false ? " checked" : "") + '> Enabled</label></div>' +
-            '<div class="form-group"><label><input type="checkbox" data-field="featured"' + (item.featured ? " checked" : "") + '> Featured</label></div>' +
-            '<div class="form-group"><label>Sort Order</label><input type="number" data-field="sortOrder" min="1" step="1" value="' + Number(item.sortOrder || index + 1) + '"></div>' +
-            '<div class="form-group admin-form-grid__full"><button type="button" class="btn btn--outline btn--sm admin-fleet-delete" data-fleet-index="' + index + '">Delete Vehicle</button></div>' +
-          '</div>' +
-        '</fieldset>'
+        "<tr>" +
+          "<td><code>" + escapeHtml(item.id) + "</code></td>" +
+          "<td>" + escapeHtml(item.name) + "</td>" +
+          "<td>" + escapeHtml(item.category) + "</td>" +
+          "<td>₹" + formatINR(item.dailyPrice) + "</td>" +
+          "<td>₹" + formatINR(item.weeklyPrice) + "</td>" +
+          "<td>₹" + formatINR(item.monthlyPrice) + "</td>" +
+          "<td>" + (item.active !== false ? '<span class="admin-badge admin-badge--success">Active</span>' : '<span class="admin-badge">Inactive</span>') + "</td>" +
+          '<td class="admin-table__actions">' +
+            '<button type="button" class="btn btn--outline btn--xs admin-edit-fleet" data-index="' + index + '">Edit</button>' +
+            '<button type="button" class="btn btn--outline btn--xs admin-delete-fleet" data-index="' + index + '">Delete</button>' +
+          "</td>" +
+        "</tr>"
       );
     }).join("");
 
-    fleetContainer.querySelectorAll(".admin-fleet-delete").forEach(function (btn) {
+    fleetBody.querySelectorAll(".admin-edit-fleet").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var idx = Number(btn.getAttribute("data-fleet-index"));
-        currentFleet.splice(idx, 1);
-        renderFleetEditors(currentFleet);
+        openFleetModal(Number(btn.getAttribute("data-index")));
       });
     });
+    fleetBody.querySelectorAll(".admin-delete-fleet").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        confirmDeleteFleet(Number(btn.getAttribute("data-index")));
+      });
+    });
+    updateFleetPagination(filtered.length);
   }
 
   function parseSpecsInput(text) {
@@ -712,40 +939,86 @@
     }).filter(function (spec) { return spec && spec.label && spec.value; });
   }
 
-  function collectFleetFromForm() {
-    var editors = fleetContainer ? fleetContainer.querySelectorAll(".admin-card-editor") : [];
-    return Array.prototype.map.call(editors, function (editor, index) {
-      function val(field) {
-        var el = editor.querySelector('[data-field="' + field + '"]');
-        if (!el) return "";
-        if (el.type === "checkbox") return el.checked;
-        return el.value;
+  function fleetModalHtml(item, isNew) {
+    item = item || {};
+    var specsText = Array.isArray(item.specs)
+      ? item.specs.map(function (spec) { return spec.label + ": " + spec.value; }).join("\n")
+      : String(item.specs || "");
+    return (
+      '<div class="admin-form-grid">' +
+        '<div class="form-group"><label>Vehicle ID</label><input type="text" id="modal-fleet-id" value="' + escapeHtml(item.id || "") + '" required></div>' +
+        '<div class="form-group"><label>Vehicle Name</label><input type="text" id="modal-fleet-name" value="' + escapeHtml(item.name || "") + '" required></div>' +
+        '<div class="form-group"><label>Category</label><select id="modal-fleet-category"><option value="electric"' + (item.category === "electric" ? " selected" : "") + '>Electric</option><option value="petrol"' + (item.category === "petrol" ? " selected" : "") + '>Petrol</option></select></div>' +
+        '<div class="form-group"><label>Badge</label><input type="text" id="modal-fleet-badge" value="' + escapeHtml(item.badge || "") + '"></div>' +
+        '<div class="form-group admin-form-grid__full"><label>Image URL</label><input type="text" id="modal-fleet-imageUrl" value="' + escapeHtml(item.imageUrl || "") + '"></div>' +
+        '<div class="form-group"><label>Daily Price</label><input type="number" id="modal-fleet-dailyPrice" min="0" step="1" value="' + Number(item.dailyPrice || 0) + '"></div>' +
+        '<div class="form-group"><label>Weekly Price</label><input type="number" id="modal-fleet-weeklyPrice" min="0" step="1" value="' + Number(item.weeklyPrice || 0) + '"></div>' +
+        '<div class="form-group"><label>Monthly Price</label><input type="number" id="modal-fleet-monthlyPrice" min="0" step="1" value="' + Number(item.monthlyPrice || 0) + '"></div>' +
+        '<div class="form-group"><label>Hourly Price</label><input type="number" id="modal-fleet-hourlyPrice" min="0" step="1" value="' + Number(item.hourlyPrice || 0) + '"></div>' +
+        '<div class="form-group admin-form-grid__full"><label>Description</label><textarea id="modal-fleet-description" rows="2">' + escapeHtml(item.description || "") + '</textarea></div>' +
+        '<div class="form-group admin-form-grid__full"><label>Specs (label: value, one per line)</label><textarea id="modal-fleet-specs" rows="3">' + escapeHtml(specsText) + '</textarea></div>' +
+        '<div class="form-group"><label><input type="checkbox" id="modal-fleet-active"' + (item.active !== false ? " checked" : "") + '> Enabled</label></div>' +
+        '<div class="form-group"><label><input type="checkbox" id="modal-fleet-featured"' + (item.featured ? " checked" : "") + '> Featured</label></div>' +
+        '<div class="form-group"><label>Sort Order</label><input type="number" id="modal-fleet-sortOrder" min="1" step="1" value="' + Number(item.sortOrder || 1) + '"></div>' +
+      '</div>'
+    );
+  }
+
+  function readFleetModal(index) {
+    var base = typeof index === "number" && currentFleet[index] ? currentFleet[index] : {};
+    return {
+      id: String(document.getElementById("modal-fleet-id").value || base.id || "").trim(),
+      name: String(document.getElementById("modal-fleet-name").value || "").trim(),
+      category: String(document.getElementById("modal-fleet-category").value || "electric").trim(),
+      badge: String(document.getElementById("modal-fleet-badge").value || "").trim(),
+      imageUrl: String(document.getElementById("modal-fleet-imageUrl").value || "").trim() || "assets/images/scooter-classic.svg",
+      dailyPrice: Number(document.getElementById("modal-fleet-dailyPrice").value) || 0,
+      weeklyPrice: Number(document.getElementById("modal-fleet-weeklyPrice").value) || 0,
+      monthlyPrice: Number(document.getElementById("modal-fleet-monthlyPrice").value) || 0,
+      hourlyPrice: Number(document.getElementById("modal-fleet-hourlyPrice").value) || 0,
+      specs: parseSpecsInput(document.getElementById("modal-fleet-specs").value),
+      description: String(document.getElementById("modal-fleet-description").value || "").trim(),
+      active: document.getElementById("modal-fleet-active").checked,
+      featured: document.getElementById("modal-fleet-featured").checked,
+      sortOrder: Number(document.getElementById("modal-fleet-sortOrder").value) || base.sortOrder || currentFleet.length + 1
+    };
+  }
+
+  function openFleetModal(index) {
+    var item = typeof index === "number" ? currentFleet[index] : null;
+    var isNew = typeof index !== "number";
+    openModal(isNew ? "Add Fleet Vehicle" : "Edit Fleet Vehicle", fleetModalHtml(item, isNew), function () {
+      var updated = readFleetModal(index);
+      if (!updated.id || !updated.name) {
+        showToast("Vehicle ID and name are required.", true);
+        return;
       }
-      return {
-        id: String(val("id")).trim() || ("fleet-" + (index + 1)),
-        name: String(val("name")).trim(),
-        category: String(val("category")).trim() || "electric",
-        badge: String(val("badge")).trim(),
-        imageUrl: String(val("imageUrl")).trim() || "assets/images/scooter-classic.svg",
-        dailyPrice: Number(val("dailyPrice")) || 0,
-        weeklyPrice: Number(val("weeklyPrice")) || 0,
-        monthlyPrice: Number(val("monthlyPrice")) || 0,
-        hourlyPrice: Number(val("hourlyPrice")) || 0,
-        specs: parseSpecsInput(val("specs")),
-        description: String(val("description")).trim(),
-        active: !!val("active"),
-        featured: !!val("featured"),
-        sortOrder: Number(val("sortOrder")) || index + 1
-      };
+      setLoading(adminModalSave, true, "Saving…");
+      var nextItems = currentFleet.slice();
+      if (isNew) nextItems.push(updated);
+      else nextItems[index] = updated;
+      saveFleet(nextItems).then(function () {
+        closeModal();
+      }).finally(function () {
+        setLoading(adminModalSave, false);
+      });
+    });
+  }
+
+  function confirmDeleteFleet(index) {
+    var item = currentFleet[index];
+    if (!item) return;
+    openConfirm("Delete Fleet Vehicle", 'Delete "' + item.name + '"? This cannot be undone.', function () {
+      var nextItems = currentFleet.slice();
+      nextItems.splice(index, 1);
+      saveFleet(nextItems);
     });
   }
 
   function loadFleetAdmin() {
-    if (!fleetContainer) return;
-    fleetContainer.innerHTML = '<p class="admin-table__empty">Loading fleet…</p>';
-    var section = fleetContainer.closest(".admin-panel") || fleetContainer;
-    var loader = window.KDCaptainLoader;
-    var request = fetch("/api/fleet?t=" + Date.now(), {
+    if (!fleetBody) return;
+    fleetBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">Loading fleet…</td></tr>';
+    fetch("/api/fleet?t=" + Date.now(), {
       cache: "no-store",
       headers: { "X-Admin-Key": adminKey }
     })
@@ -753,19 +1026,15 @@
       .then(function (data) {
         if (data.error && !(data.items && data.items.length)) throw new Error(data.error);
         currentFleet = (data.items || []).slice();
-        renderFleetEditors(currentFleet);
+        renderFleetTable();
       })
       .catch(function (err) {
-        fleetContainer.innerHTML = '<p class="admin-table__empty">' + escapeHtml(err.message) + "</p>";
+        fleetBody.innerHTML = '<tr><td colspan="8" class="admin-table__empty">' + escapeHtml(err.message) + "</td></tr>";
         showToast(err.message || "Could not load fleet.", true);
       });
-
-    if (loader && loader.trackSection) loader.trackSection(section, request);
-    else request;
   }
 
-  function saveFleet(items, btn) {
-    setLoading(btn, true, "Saving…");
+  function saveFleet(items) {
     return fetch("/api/fleet", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
@@ -776,18 +1045,70 @@
           var data;
           try { data = JSON.parse(text); } catch (e) { throw new Error("Invalid server response"); }
           if (!res.ok || data.error) throw new Error(data.error || "Save failed");
-          if (data.success === false) throw new Error(data.error || "Save failed");
           return data;
         });
       })
       .then(function (data) {
         currentFleet = (data.items || items).slice();
-        renderFleetEditors(currentFleet);
+        renderFleetTable();
         showToast("Fleet saved to Google Sheets.");
         return data;
       })
+      .catch(function (err) {
+        showToast(err.message || "Could not save fleet.", true);
+        throw err;
+      });
+  }
+
+  /* ── Auth bootstrap ── */
+
+  function attemptLogin(key, btn) {
+    showLoginError("");
+    setLoading(btn, true, "Unlocking…");
+    return verifyAdminKey(key)
+      .then(function () {
+        adminKey = key;
+        saveSession(key);
+        return Promise.all([fetchPricing(), fetchSettings()]);
+      })
+      .then(function (results) {
+        unlockDashboard(results[0], results[1]);
+      })
+      .catch(function (err) {
+        if (err.message === "INVALID_PASSWORD") {
+          showLoginError("Invalid username or password. Please check your credentials and try again.");
+          showToast("Invalid username or password.", true);
+        } else {
+          showLoginError(err.message || "Could not load dashboard. Please try again.");
+          showToast(err.message || "Could not load dashboard.", true);
+        }
+        logAdmin("login error", err);
+      })
       .finally(function () {
         setLoading(btn, false);
+      });
+  }
+
+  function restoreSession(key) {
+    adminKey = key;
+    if (passwordInput) passwordInput.value = key;
+    if (loginScreen) loginScreen.hidden = true;
+    if (dashboard) dashboard.hidden = false;
+    return verifyAdminKey(key)
+      .then(function () {
+        return Promise.all([fetchPricing(), fetchSettings()]);
+      })
+      .then(function (results) {
+        unlockDashboard(results[0], results[1]);
+      })
+      .catch(function (err) {
+        if (err.message === "INVALID_PASSWORD") clearSession();
+        else {
+          if (loginScreen) loginScreen.hidden = false;
+          if (dashboard) dashboard.hidden = true;
+          showToast("Could not restore session. Please log in again.", true);
+          clearSession();
+        }
       });
   }
 
@@ -796,77 +1117,16 @@
   if (loginForm) {
     loginForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      adminKey = document.getElementById("admin-key").value;
-      setLoading(loginBtn, true, "Unlocking…");
-
-      Promise.all([fetchPricing(), fetchSettings()])
-        .then(function (results) {
-          return fetch("/api/enquiries?page=1&limit=1&t=" + Date.now(), {
-            headers: { "X-Admin-Key": adminKey }
-          })
-            .then(function (r) {
-              if (r.status === 401) throw new Error("Invalid admin password");
-              return results;
-            });
-        })
-        .then(function (results) {
-          setLoading(loginBtn, false);
-          saveSession(adminKey);
-          unlockDashboard(results[0], results[1]);
-        })
-        .catch(function (err) {
-          setLoading(loginBtn, false);
-          showToast(err.message || "Could not load dashboard.", true);
-          logAdmin("login error", err);
-        });
+      attemptLogin(passwordInput ? passwordInput.value : "", loginBtn);
     });
   }
 
-  if (pricingForm) {
-    pricingForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var cards = collectCardsFromForm();
-      logAdmin("save requested", cards);
-      setLoading(saveBtn, true, "Saving cards…");
-
-      fetch("/api/pricing", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
-        body: JSON.stringify({ cards: cards })
-      })
-        .then(function (res) {
-          return res.text().then(function (text) {
-            logAdmin("save API response", { status: res.status, body: text });
-            var data;
-            try { data = JSON.parse(text); } catch (err) {
-              if (res.status === 404) throw new Error("Pricing API not found. Run `npm start` on http://localhost:3000");
-              throw new Error("Invalid server response");
-            }
-            return { ok: res.ok, data: data };
-          });
-        })
-        .then(function (result) {
-          if (!result.ok || !result.data.success || !result.data.verified) {
-            setLoading(saveBtn, false);
-            showToast(result.data.error || "Save failed — cards not verified.", true);
-            return null;
-          }
-          return verifyPersistedCards(cards);
-        })
-        .then(function (verified) {
-          setLoading(saveBtn, false);
-          if (!verified) return;
-          loadPricingIntoDashboard(verified);
-          if (window.KDCaptainPricing && window.KDCaptainPricing.applyPricing) {
-            window.KDCaptainPricing.applyPricing(verified);
-          }
-          showToast("Pricing cards saved and verified on Google Sheet.");
-        })
-        .catch(function (err) {
-          setLoading(saveBtn, false);
-          logAdmin("save error", err);
-          showToast(err.message || "Save failed.", true);
-        });
+  if (passwordToggle && passwordInput) {
+    passwordToggle.addEventListener("click", function () {
+      var isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      passwordToggle.textContent = isPassword ? "Hide" : "Show";
+      passwordToggle.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
     });
   }
 
@@ -875,14 +1135,45 @@
       setLoading(refreshBtn, true, "Refreshing…");
       fetchPricing()
         .then(function (data) {
-          setLoading(refreshBtn, false);
           loadPricingIntoDashboard(data);
           showToast(data.source === "default" ? "Using fallback cards." : "Refreshed from Google Sheets.", data.source === "default");
         })
         .catch(function () {
-          setLoading(refreshBtn, false);
           showToast("Could not refresh.", true);
+        })
+        .finally(function () {
+          setLoading(refreshBtn, false);
         });
+    });
+  }
+
+  if (pricingSearch) {
+    pricingSearch.addEventListener("input", function () {
+      pricingPage = 1;
+      renderPricingTable();
+    });
+  }
+  if (pricingPrevBtn) {
+    pricingPrevBtn.addEventListener("click", function () {
+      if (pricingPage > 1) {
+        pricingPage -= 1;
+        renderPricingTable();
+      }
+    });
+  }
+  if (pricingNextBtn) {
+    pricingNextBtn.addEventListener("click", function () {
+      var filtered = getFilteredPricingCards();
+      var totalPages = Math.ceil(filtered.length / pricingLimit);
+      if (pricingPage < totalPages) {
+        pricingPage += 1;
+        renderPricingTable();
+      }
+    });
+  }
+  if (pricingAddBtn) {
+    pricingAddBtn.addEventListener("click", function () {
+      openPricingModal();
     });
   }
 
@@ -902,6 +1193,7 @@
       fetchSettings()
         .then(function (settings) {
           populateSettingsForm(settings);
+          applyAdminBranding(normalizeSettingsForForm(settings));
           showToast("Settings reloaded from Google Sheets.");
         })
         .catch(function () {
@@ -913,125 +1205,52 @@
     });
   }
 
-  if (enqFilterBtn) {
-    enqFilterBtn.addEventListener("click", function () {
-      enquiriesPage = 1;
-      loadEnquiries();
+  if (enqFilterBtn) enqFilterBtn.addEventListener("click", function () { enquiriesPage = 1; loadEnquiries(); });
+  if (enqRefreshBtn) enqRefreshBtn.addEventListener("click", loadEnquiries);
+  if (enqSearch) enqSearch.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); enquiriesPage = 1; loadEnquiries(); } });
+  if (enqPrevBtn) enqPrevBtn.addEventListener("click", function () { if (enquiriesPage > 1) { enquiriesPage -= 1; loadEnquiries(); } });
+  if (enqNextBtn) enqNextBtn.addEventListener("click", function () {
+    var totalPages = Math.ceil(enquiriesTotal / enquiriesLimit);
+    if (enquiriesPage < totalPages) { enquiriesPage += 1; loadEnquiries(); }
+  });
+
+  if (bkgFilterBtn) bkgFilterBtn.addEventListener("click", function () { bookingsPage = 1; loadBookings(); });
+  if (bkgRefreshBtn) bkgRefreshBtn.addEventListener("click", loadBookings);
+  if (bkgSearch) bkgSearch.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); bookingsPage = 1; loadBookings(); } });
+  if (bkgPrevBtn) bkgPrevBtn.addEventListener("click", function () { if (bookingsPage > 1) { bookingsPage -= 1; loadBookings(); } });
+  if (bkgNextBtn) bkgNextBtn.addEventListener("click", function () {
+    var totalPages = Math.ceil(bookingsTotal / bookingsLimit);
+    if (bookingsPage < totalPages) { bookingsPage += 1; loadBookings(); }
+  });
+
+  if (fleetRefreshBtn) fleetRefreshBtn.addEventListener("click", loadFleetAdmin);
+  if (fleetSearch) {
+    fleetSearch.addEventListener("input", function () {
+      fleetPage = 1;
+      renderFleetTable();
     });
   }
-
-  if (enqRefreshBtn) {
-    enqRefreshBtn.addEventListener("click", function () {
-      loadEnquiries();
-    });
-  }
-
-  if (enqSearch) {
-    enqSearch.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        enquiriesPage = 1;
-        loadEnquiries();
+  if (fleetPrevBtn) {
+    fleetPrevBtn.addEventListener("click", function () {
+      if (fleetPage > 1) {
+        fleetPage -= 1;
+        renderFleetTable();
       }
     });
   }
-
-  if (enqPrevBtn) {
-    enqPrevBtn.addEventListener("click", function () {
-      if (enquiriesPage > 1) {
-        enquiriesPage -= 1;
-        loadEnquiries();
+  if (fleetNextBtn) {
+    fleetNextBtn.addEventListener("click", function () {
+      var filtered = getFilteredFleet();
+      var totalPages = Math.ceil(filtered.length / fleetLimit);
+      if (fleetPage < totalPages) {
+        fleetPage += 1;
+        renderFleetTable();
       }
     });
   }
-
-  if (enqNextBtn) {
-    enqNextBtn.addEventListener("click", function () {
-      var totalPages = Math.ceil(enquiriesTotal / enquiriesLimit);
-      if (enquiriesPage < totalPages) {
-        enquiriesPage += 1;
-        loadEnquiries();
-      }
-    });
-  }
-
-  if (bkgFilterBtn) {
-    bkgFilterBtn.addEventListener("click", function () {
-      bookingsPage = 1;
-      loadBookings();
-    });
-  }
-
-  if (bkgRefreshBtn) {
-    bkgRefreshBtn.addEventListener("click", function () {
-      loadBookings();
-    });
-  }
-
-  if (bkgSearch) {
-    bkgSearch.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        bookingsPage = 1;
-        loadBookings();
-      }
-    });
-  }
-
-  if (bkgPrevBtn) {
-    bkgPrevBtn.addEventListener("click", function () {
-      if (bookingsPage > 1) {
-        bookingsPage -= 1;
-        loadBookings();
-      }
-    });
-  }
-
-  if (bkgNextBtn) {
-    bkgNextBtn.addEventListener("click", function () {
-      var totalPages = Math.ceil(bookingsTotal / bookingsLimit);
-      if (bookingsPage < totalPages) {
-        bookingsPage += 1;
-        loadBookings();
-      }
-    });
-  }
-
-  if (fleetForm) {
-    fleetForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var items = collectFleetFromForm();
-      saveFleet(items, fleetSaveBtn).catch(function (err) {
-        showToast(err.message || "Could not save fleet.", true);
-      });
-    });
-  }
-
-  if (fleetRefreshBtn) {
-    fleetRefreshBtn.addEventListener("click", function () {
-      loadFleetAdmin();
-    });
-  }
-
   if (fleetAddBtn) {
     fleetAddBtn.addEventListener("click", function () {
-      currentFleet.push({
-        id: "fleet-" + (currentFleet.length + 1),
-        name: "New Vehicle",
-        category: "electric",
-        badge: "",
-        imageUrl: "assets/images/scooter-classic.svg",
-        dailyPrice: 299,
-        weeklyPrice: 2500,
-        monthlyPrice: 6500,
-        hourlyPrice: 150,
-        specs: [],
-        description: "",
-        active: true,
-        featured: false,
-        sortOrder: currentFleet.length + 1
-      });
-      renderFleetEditors(currentFleet);
+      openFleetModal();
     });
   }
 
@@ -1057,24 +1276,5 @@
   }
 
   var savedKey = loadSession();
-  if (savedKey) {
-    adminKey = savedKey;
-    var keyInput = document.getElementById("admin-key");
-    if (keyInput) keyInput.value = savedKey;
-    Promise.all([fetchPricing(), fetchSettings()])
-      .then(function (results) {
-        return fetch("/api/enquiries?page=1&limit=1&t=" + Date.now(), {
-          headers: { "X-Admin-Key": adminKey }
-        }).then(function (r) {
-          if (r.status === 401) throw new Error("Session expired");
-          return results;
-        });
-      })
-      .then(function (results) {
-        unlockDashboard(results[0], results[1]);
-      })
-      .catch(function () {
-        clearSession();
-      });
-  }
+  if (savedKey) restoreSession(savedKey);
 })();

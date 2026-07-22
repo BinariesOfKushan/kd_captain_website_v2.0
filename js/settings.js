@@ -2,6 +2,8 @@
   "use strict";
 
   var cachedSettings = null;
+  var STORAGE_KEY = "kdcaptain-settings-v1";
+  var lastAppliedSettings = null;
 
   var HERO_ATTR_MAP = {
     home: "heroHomeUrl",
@@ -70,7 +72,12 @@
   }
 
   function normalizeSettings(settings) {
-    var s = mergeTheme(Object.assign({}, getDefaults(), settings || {}));
+    var raw = settings || {};
+    var merged = Object.assign({}, getDefaults(), raw);
+    if (raw.activeTheme === undefined || raw.activeTheme === null || String(raw.activeTheme).trim() === "") {
+      delete merged.activeTheme;
+    }
+    var s = mergeTheme(merged);
     s.facebook = s.facebook || s.socialFacebook || "";
     s.instagram = s.instagram || s.socialInstagram || "";
     s.youtube = s.youtube || s.socialYoutube || "";
@@ -82,13 +89,39 @@
     return s;
   }
 
-  function fetchSettings() {
-    if (cachedSettings) return Promise.resolve(cachedSettings);
-    var request = fetch("/api/settings?t=" + Date.now(), { cache: "no-store" })
+  function readStoredSettings() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.settings) return null;
+      return {
+        settings: normalizeSettings(parsed.settings),
+        source: parsed.source || "cache",
+        at: parsed.at || 0
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function persistSettings(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        at: Date.now(),
+        settings: data.settings,
+        source: data.source || "live"
+      }));
+    } catch (e) { /* ignore quota */ }
+  }
+
+  function fetchSettingsFromNetwork() {
+    return fetch("/api/settings?t=" + Date.now(), { cache: "no-store" })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         var settings = normalizeSettings(data.settings || {});
         cachedSettings = { settings: settings, source: data.source || "default" };
+        persistSettings(cachedSettings);
         logSettings("loaded", cachedSettings);
         return cachedSettings;
       })
@@ -97,8 +130,34 @@
         cachedSettings = { settings: normalizeSettings(getDefaults()), source: "default" };
         return cachedSettings;
       });
+  }
+
+  function fetchSettings() {
+    if (cachedSettings) return Promise.resolve(cachedSettings);
+
+    var stored = readStoredSettings();
+    if (stored && stored.settings) {
+      cachedSettings = { settings: stored.settings, source: stored.source || "cache" };
+      fetchSettingsFromNetwork().then(function (fresh) {
+        if (!fresh || !fresh.settings) return;
+        cachedSettings = fresh;
+        applySettings(fresh);
+      });
+      return Promise.resolve(cachedSettings);
+    }
+
     var loader = window.KDCaptainLoader;
+    var request = fetchSettingsFromNetwork();
     return loader && loader.trackInitial ? loader.trackInitial(request) : request;
+  }
+
+  function resolveAssetUrl(url, settings) {
+    settings = settings || lastAppliedSettings;
+    if (!url) return url;
+    if (window.KDCaptainThemes && window.KDCaptainThemes.resolveThemedAssetUrl) {
+      return window.KDCaptainThemes.resolveThemedAssetUrl(url, settings ? settings.activeTheme : "theme1");
+    }
+    return url;
   }
 
   function applyTheme(settings) {
@@ -137,6 +196,17 @@
         img.removeAttribute("hidden");
       }
     });
+
+    document.querySelectorAll("[data-theme-illustration]").forEach(function (img) {
+      var kind = img.getAttribute("data-theme-illustration");
+      if (kind === "og" && settings.ogImageUrl) img.src = settings.ogImageUrl;
+      else if (kind === "home" && settings.heroHomeUrl) img.src = settings.heroHomeUrl;
+    });
+
+    document.querySelectorAll('img[src*="assets/logos/og-image"]').forEach(function (img) {
+      if (img.hasAttribute("data-theme-hero") || img.hasAttribute("data-theme-illustration")) return;
+      img.src = settings.ogImageUrl || settings.heroHomeUrl || img.src;
+    });
   }
 
   function applyThemeIcons(settings) {
@@ -152,6 +222,30 @@
     });
   }
 
+  function applyFleetImages(settings) {
+    settings = settings || lastAppliedSettings;
+    if (!settings) return;
+
+    document.querySelectorAll(".fleet-card__image img").forEach(function (img) {
+      img.src = resolveAssetUrl(img.getAttribute("src"), settings);
+    });
+
+    document.querySelectorAll("[data-theme-scooter]").forEach(function (el) {
+      var img = el.tagName === "IMG" ? el : el.querySelector("img");
+      if (!img) return;
+      var base = el.getAttribute("data-theme-scooter");
+      var preset = window.KDCaptainThemes ? window.KDCaptainThemes.getThemePreset(settings.activeTheme || "theme1") : null;
+      var map = (preset && preset.scooterImages) || {};
+      var file = base.indexOf(".svg") !== -1 ? base : "scooter-" + base + ".svg";
+      if (map[file]) img.src = map[file];
+    });
+
+    document.querySelectorAll('img[src*="assets/images/scooter-"]').forEach(function (img) {
+      if (img.closest("[data-theme-scooter]")) return;
+      img.src = resolveAssetUrl(img.getAttribute("src"), settings);
+    });
+  }
+
   function escapeHtml(text) {
     return String(text || "")
       .replace(/&/g, "&amp;")
@@ -160,12 +254,13 @@
       .replace(/"/g, "&quot;");
   }
 
-  function socialIconClass(label) {
+  function socialIconSrc(label) {
     var key = String(label || "").toLowerCase();
-    if (key === "facebook") return "site-footer__social-icon--facebook";
-    if (key === "instagram") return "site-footer__social-icon--instagram";
-    if (key === "youtube") return "site-footer__social-icon--youtube";
-    return "site-footer__social-icon--link";
+    if (key === "facebook") return "assets/icons/social-facebook.svg";
+    if (key === "instagram") return "assets/icons/social-instagram.svg";
+    if (key === "youtube") return "assets/icons/social-youtube.svg";
+    if (key === "whatsapp") return "assets/icons/social-whatsapp.svg";
+    return "assets/icons/icon-arrow-right.svg";
   }
 
   function applyThemeDecorations(settings) {
@@ -212,11 +307,14 @@
 
     var ogImage = document.querySelector('meta[property="og:image"]');
     if (ogImage) ogImage.setAttribute("content", settings.siteUrl + "/" + String(settings.ogImageUrl || "").replace(/^\//, ""));
+    var twitterImage = document.querySelector('meta[name="twitter:image"]');
+    if (twitterImage) twitterImage.setAttribute("content", settings.siteUrl + "/" + String(settings.ogImageUrl || "").replace(/^\//, ""));
 
     document.title = document.title.replace(/KD Captain[^|]*/i, settings.companyName + " ");
     applyThemeAssets(settings);
     applyThemeIcons(settings);
     applyThemeDecorations(settings);
+    applyFleetImages(settings);
   }
 
   function applyContact(settings) {
@@ -231,7 +329,7 @@
       supportList.innerHTML = phones.map(function (p) {
         return '<li><a href="tel:' + p.tel + '"><span class="theme-icon theme-icon--phone" aria-hidden="true"></span>' + p.display + "</a></li>";
       }).join("") +
-        '<li><a href="https://wa.me/' + String(settings.whatsapp).replace(/\D/g, "") + '" target="_blank" rel="noopener"><span class="theme-icon theme-icon--phone" aria-hidden="true"></span>WhatsApp</a></li>' +
+        '<li><a href="https://wa.me/' + String(settings.whatsapp).replace(/\D/g, "") + '" target="_blank" rel="noopener"><span class="theme-icon theme-icon--whatsapp" aria-hidden="true"></span>WhatsApp</a></li>' +
         '<li><a href="mailto:' + settings.email + '"><span class="theme-icon theme-icon--email" aria-hidden="true"></span>' + settings.email + "</a></li>";
     }
 
@@ -266,14 +364,14 @@
       var socialLinks = [
         { url: settings.facebook || settings.socialFacebook, label: "Facebook" },
         { url: settings.instagram || settings.socialInstagram, label: "Instagram" },
-        { url: settings.youtube || settings.socialYoutube, label: "YouTube" }
+        { url: settings.youtube || settings.socialYoutube, label: "YouTube" },
+        { url: settings.whatsapp ? "https://wa.me/" + String(settings.whatsapp).replace(/\D/g, "") : "", label: "WhatsApp" }
       ].filter(function (s) { return s.url; });
 
       socialContainer.innerHTML = socialLinks.map(function (s) {
         return (
           '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener" aria-label="' + escapeHtml(s.label) + '">' +
-            '<span class="site-footer__social-icon ' + socialIconClass(s.label) + '" aria-hidden="true"></span>' +
-            '<span class="visually-hidden">' + escapeHtml(s.label) + "</span>" +
+            '<img src="' + socialIconSrc(s.label) + '" alt="" width="18" height="18" class="site-footer__social-icon-img" aria-hidden="true">' +
           "</a>"
         );
       }).join("");
@@ -320,14 +418,31 @@
     });
   }
 
+  function applyAdminTheme(settings) {
+    if (!document.body.classList.contains("admin-page")) return;
+    var root = document.documentElement;
+    root.style.setProperty("--admin-sidebar-bg", settings.footerColor || settings.primaryColor);
+    root.style.setProperty("--admin-sidebar-accent", settings.secondaryColor || settings.buttonColor);
+  }
+
   function applySettings(data) {
     var settings = normalizeSettings(data.settings || data);
+    lastAppliedSettings = settings;
     applyTheme(settings);
+    applyAdminTheme(settings);
     applyBranding(settings);
     applyContact(settings);
+    try {
+      window.dispatchEvent(new CustomEvent("kdcaptain:settings", { detail: { settings: settings } }));
+    } catch (e) { /* ignore */ }
   }
 
   function initSettings() {
+    var stored = readStoredSettings();
+    if (stored && stored.settings) {
+      applySettings(stored);
+    }
+
     fetchSettings().then(function (data) {
       applySettings(data);
     });
@@ -339,11 +454,23 @@
     initSettings();
   }
 
+  function persistSettingsPublic(data) {
+    persistSettings(data);
+    cachedSettings = { settings: data.settings, source: data.source || "live" };
+  }
+
   window.KDCaptainSettings = {
     fetchSettings: fetchSettings,
     applySettings: applySettings,
+    applyFleetImages: applyFleetImages,
+    resolveAssetUrl: resolveAssetUrl,
     getDefaults: getDefaults,
     normalizeSettings: normalizeSettings,
-    clearCache: function () { cachedSettings = null; }
+    persistSettings: persistSettingsPublic,
+    getLastSettings: function () { return lastAppliedSettings; },
+    clearCache: function () {
+      cachedSettings = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    }
   };
 })();

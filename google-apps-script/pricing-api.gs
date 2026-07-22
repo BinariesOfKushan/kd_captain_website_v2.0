@@ -216,8 +216,20 @@ function readSettingsPayload() {
   };
 }
 
+function inferActiveTheme(settings) {
+  if (settings.activeTheme === "theme2" || settings.activeTheme === "theme1") {
+    return settings.activeTheme;
+  }
+  if (String(settings.primaryColor || "").toUpperCase() === "#26273C") return "theme2";
+  if (String(settings.secondaryColor || "").toUpperCase() === "#FCC233") return "theme2";
+  if (String(settings.footerColor || "").toUpperCase() === "#1D1E2E") return "theme2";
+  if (String(settings.logoUrl || "").indexOf("theme2") !== -1) return "theme2";
+  return "theme1";
+}
+
 function normalizeSettings(input) {
   var settings = Object.assign({}, DEFAULT_SETTINGS, input || {});
+  settings.activeTheme = inferActiveTheme(settings);
   if (settings.facebook && !settings.socialFacebook) settings.socialFacebook = settings.facebook;
   if (settings.socialFacebook && !settings.facebook) settings.facebook = settings.socialFacebook;
   if (settings.instagram && !settings.socialInstagram) settings.socialInstagram = settings.instagram;

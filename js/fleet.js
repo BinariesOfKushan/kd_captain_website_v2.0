@@ -18,8 +18,16 @@
     try { return JSON.parse(specs || "[]"); } catch (e) { return []; }
   }
 
+  function themedImageUrl(url) {
+    if (window.KDCaptainSettings && window.KDCaptainSettings.resolveAssetUrl) {
+      return window.KDCaptainSettings.resolveAssetUrl(url);
+    }
+    return url;
+  }
+
   function renderFleetCard(item, options) {
     options = options || {};
+    var imageUrl = themedImageUrl(item.imageUrl);
     var badgeClass = item.category === "petrol" ? " fleet-card__badge--petrol" : "";
     var badge = item.badge ? '<span class="fleet-card__badge' + badgeClass + '">' + escapeHtml(item.badge) + "</span>" : "";
     var specs = parseSpecs(item.specs);
@@ -33,7 +41,7 @@
     return (
       '<article class="fleet-card motion-item" data-animation="fadeInUp">' +
         badge +
-        '<div class="fleet-card__image"><img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" width="200" height="200" loading="lazy"></div>' +
+        '<div class="fleet-card__image"><img src="' + escapeHtml(imageUrl) + '" alt="' + escapeHtml(item.name) + '" width="200" height="200" loading="lazy"></div>' +
         '<div class="fleet-card__header"><h3 class="fleet-card__name">' + escapeHtml(item.name) + '</h3><p class="fleet-card__price">From ₹' + formatINR(item.dailyPrice) + "/day</p></div>" +
         '<div class="fleet-card__divider"></div>' +
         (item.description ? '<p class="fleet-card__usage">' + escapeHtml(item.description) + "</p>" : "") +
@@ -88,7 +96,7 @@
         '<div class="fleet-category__header">' +
           '<span class="fleet-category__badge' + (badgeLabel === "Petrol" ? " fleet-category__badge--petrol" : "") + '">' + badgeLabel + "</span>" +
           '<h3 class="fleet-category__title">' + title + "</h3>" +
-        "</div>" +
+        '</div>' +
         '<div class="fleet-grid">' +
           items.map(function (item) { return renderFleetCard(item, { showSpecs: true }); }).join("") +
         "</div>" +
@@ -97,7 +105,7 @@
   }
 
   function fetchFleet() {
-    return fetch("/api/fleet?t=" + Date.now(), { cache: "no-store" })
+    return fetch("/api/fleet?t=" + Date.now(), { cache: "default" })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         return { items: data.items || [], source: data.source || "default" };
@@ -118,11 +126,20 @@
         renderFleetInto(container, data.items, { showSpecs: container.getAttribute("data-fleet-mode") === "full" });
         container.classList.add("is-loaded");
       });
+      if (window.KDCaptainSettings && window.KDCaptainSettings.applyFleetImages) {
+        window.KDCaptainSettings.applyFleetImages();
+      }
     });
 
     if (loader && loader.trackSection) loader.trackSection(section, request);
     else request;
   }
+
+  window.addEventListener("kdcaptain:settings", function () {
+    if (window.KDCaptainSettings && window.KDCaptainSettings.applyFleetImages) {
+      window.KDCaptainSettings.applyFleetImages();
+    }
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initFleet);

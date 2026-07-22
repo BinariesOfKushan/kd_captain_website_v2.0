@@ -33,6 +33,12 @@
         "feature-fleet.svg": "assets/icons/feature-fleet.svg",
         "icon-arrow-right.svg": "assets/icons/icon-arrow-right.svg",
         "icon-stars.svg": "assets/icons/icon-stars.svg"
+      },
+      scooterImages: {
+        "scooter-lite.svg": "assets/images/scooter-lite.svg",
+        "scooter-classic.svg": "assets/images/scooter-classic.svg",
+        "scooter-pro.svg": "assets/images/scooter-pro.svg",
+        "scooter-city.svg": "assets/images/scooter-city.svg"
       }
     },
     theme2: {
@@ -66,6 +72,12 @@
         "feature-fleet.svg": "assets/icons/feature-fleet-theme2.svg",
         "icon-arrow-right.svg": "assets/icons/icon-arrow-right-theme2.svg",
         "icon-stars.svg": "assets/icons/icon-stars-theme2.svg"
+      },
+      scooterImages: {
+        "scooter-lite.svg": "assets/images/scooter-lite-theme2.svg",
+        "scooter-classic.svg": "assets/images/scooter-classic-theme2.svg",
+        "scooter-pro.svg": "assets/images/scooter-pro-theme2.svg",
+        "scooter-city.svg": "assets/images/scooter-city-theme2.svg"
       }
     }
   };
@@ -82,9 +94,27 @@
     return THEME_PRESETS[themeId] || THEME_PRESETS.theme1;
   }
 
+  function normalizeHex(value) {
+    return String(value || "").trim().toUpperCase();
+  }
+
+  function detectThemeId(base) {
+    base = base || {};
+    if (base.activeTheme === "theme2") return "theme2";
+    if (base.activeTheme === "theme1") return "theme1";
+
+    var t2 = THEME_PRESETS.theme2;
+    if (normalizeHex(base.primaryColor) === normalizeHex(t2.primaryColor)) return "theme2";
+    if (normalizeHex(base.secondaryColor) === normalizeHex(t2.secondaryColor)) return "theme2";
+    if (normalizeHex(base.footerColor) === normalizeHex(t2.footerColor)) return "theme2";
+    if (String(base.logoUrl || "").indexOf("theme2") !== -1) return "theme2";
+    if (String(base.faviconUrl || "").indexOf("theme2") !== -1) return "theme2";
+    return "theme1";
+  }
+
   function mergeThemeIntoSettings(settings) {
     var base = settings || {};
-    var themeId = base.activeTheme === "theme2" ? "theme2" : "theme1";
+    var themeId = detectThemeId(base);
     var preset = getThemePreset(themeId);
     var merged = Object.assign({}, preset, { activeTheme: themeId });
     CONTENT_KEYS.forEach(function (key) {
@@ -95,10 +125,21 @@
     return merged;
   }
 
+  function resolveThemedAssetUrl(url, themeId) {
+    var file = String(url || "").split("/").pop();
+    if (!file) return url;
+    var preset = getThemePreset(themeId || "theme1");
+    if (preset.scooterImages && preset.scooterImages[file]) return preset.scooterImages[file];
+    if (preset.featureIcons && preset.featureIcons[file]) return preset.featureIcons[file];
+    return url;
+  }
+
   global.KDCaptainThemes = {
     PRESETS: THEME_PRESETS,
     CONTENT_KEYS: CONTENT_KEYS,
     getThemePreset: getThemePreset,
-    mergeThemeIntoSettings: mergeThemeIntoSettings
+    detectThemeId: detectThemeId,
+    mergeThemeIntoSettings: mergeThemeIntoSettings,
+    resolveThemedAssetUrl: resolveThemedAssetUrl
   };
 })(window);

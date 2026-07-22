@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="icon" href="assets/logos/favicon.svg" type="image/svg+xml">
+  <script src="js/theme-boot.js"></script>
 </head>
 <body class="admin-page">
 
@@ -27,9 +28,14 @@
       <h1 class="admin-login__title">Admin Dashboard</h1>
       <p class="admin-login__subtitle">Manage pricing, branding, and customer enquiries — synced with Google Sheets.</p>
       <form id="admin-login" class="admin-login__form">
+        <div id="admin-login-error" class="admin-login__error" hidden role="alert"></div>
         <div class="form-group">
           <label for="admin-key">Admin Password</label>
-          <input type="password" id="admin-key" required placeholder="Enter admin password" autocomplete="current-password">
+          <div class="admin-login__field">
+            <span class="admin-login__field-icon admin-login__field-icon--password" aria-hidden="true"></span>
+            <input type="password" id="admin-key" required placeholder="Enter admin password" autocomplete="current-password">
+            <button type="button" id="admin-password-toggle" class="admin-login__toggle" aria-label="Show password">Show</button>
+          </div>
         </div>
         <button type="submit" id="admin-login-btn" class="btn btn--primary btn--md">Unlock Dashboard</button>
       </form>
@@ -100,16 +106,39 @@
 
         <section class="admin-panel">
           <div class="admin-panel__header">
-            <h2 class="admin-panel__title">Edit Pricing Cards</h2>
-            <p class="admin-panel__hint">Save only succeeds after live sheet verification</p>
+            <h2 class="admin-panel__title">Pricing Plans</h2>
+            <button type="button" id="admin-pricing-add-btn" class="btn btn--primary btn--sm">+ Add Plan</button>
           </div>
-          <form id="admin-pricing">
-            <div id="admin-cards-container"></div>
-            <div class="admin-panel__actions">
-              <button type="submit" id="admin-save-btn" class="btn btn--primary btn--md">Save All Cards</button>
-              <button type="button" id="admin-refresh-btn" class="btn btn--outline btn--md">Refresh from Sheet</button>
+          <div class="admin-enquiries-toolbar">
+            <div class="form-group admin-enquiries-toolbar__search">
+              <label for="pricing-search" class="visually-hidden">Search pricing plans</label>
+              <input type="search" id="pricing-search" placeholder="Search title, key, duration…">
             </div>
-          </form>
+            <button type="button" id="admin-refresh-btn" class="btn btn--outline btn--sm">Refresh from Sheet</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="admin-pricing-table">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Title</th>
+                  <th>Price</th>
+                  <th>Duration</th>
+                  <th>Featured</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-pricing-body">
+                <tr><td colspan="7" class="admin-table__empty">Loading pricing plans…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="admin-pagination">
+            <button type="button" id="pricing-prev-btn" class="btn btn--outline btn--sm" disabled>&larr; Previous</button>
+            <span id="pricing-page-info">Page 1</span>
+            <button type="button" id="pricing-next-btn" class="btn btn--outline btn--sm" disabled>Next &rarr;</button>
+          </div>
         </section>
       </div>
 
@@ -310,16 +339,40 @@
         </header>
         <section class="admin-panel">
           <div class="admin-panel__header">
-            <h2 class="admin-panel__title">Fleet Cards</h2>
-            <button type="button" id="admin-fleet-add-btn" class="btn btn--outline btn--sm">+ Add Vehicle</button>
+            <h2 class="admin-panel__title">Fleet Vehicles</h2>
+            <button type="button" id="admin-fleet-add-btn" class="btn btn--primary btn--sm">+ Add Vehicle</button>
           </div>
-          <form id="admin-fleet-form">
-            <div id="admin-fleet-container"></div>
-            <div class="admin-panel__actions">
-              <button type="submit" id="admin-fleet-save-btn" class="btn btn--primary btn--md">Save Fleet</button>
-              <button type="button" id="admin-fleet-refresh-btn" class="btn btn--outline btn--md">Refresh from Sheet</button>
+          <div class="admin-enquiries-toolbar">
+            <div class="form-group admin-enquiries-toolbar__search">
+              <label for="fleet-search" class="visually-hidden">Search fleet</label>
+              <input type="search" id="fleet-search" placeholder="Search name, category, ID…">
             </div>
-          </form>
+            <button type="button" id="admin-fleet-refresh-btn" class="btn btn--outline btn--sm">Refresh from Sheet</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="admin-fleet-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Daily</th>
+                  <th>Weekly</th>
+                  <th>Monthly</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-fleet-body">
+                <tr><td colspan="8" class="admin-table__empty">Loading fleet…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="admin-pagination">
+            <button type="button" id="fleet-prev-btn" class="btn btn--outline btn--sm" disabled>&larr; Previous</button>
+            <span id="fleet-page-info">Page 1</span>
+            <button type="button" id="fleet-next-btn" class="btn btn--outline btn--sm" disabled>Next &rarr;</button>
+          </div>
         </section>
       </div>
 
@@ -368,6 +421,36 @@
   </div>
 
   <div id="admin-toast" class="admin-toast" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="admin-modal" class="admin-modal" hidden>
+    <div class="admin-modal__backdrop" data-modal-close></div>
+    <div class="admin-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <header class="admin-modal__header">
+        <h2 id="admin-modal-title" class="admin-modal__title">Edit</h2>
+        <button type="button" class="admin-modal__close" data-modal-close aria-label="Close">&times;</button>
+      </header>
+      <div id="admin-modal-body" class="admin-modal__body"></div>
+      <footer class="admin-modal__footer">
+        <button type="button" class="btn btn--outline btn--md" data-modal-close>Cancel</button>
+        <button type="button" id="admin-modal-save" class="btn btn--primary btn--md">Save Changes</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="admin-confirm-modal" class="admin-modal" hidden>
+    <div class="admin-modal__backdrop" data-confirm-close></div>
+    <div class="admin-modal__dialog admin-modal__dialog--sm" role="alertdialog" aria-modal="true" aria-labelledby="admin-confirm-title">
+      <header class="admin-modal__header">
+        <h2 id="admin-confirm-title" class="admin-modal__title">Confirm Delete</h2>
+      </header>
+      <div id="admin-confirm-body" class="admin-modal__body"></div>
+      <footer class="admin-modal__footer">
+        <button type="button" class="btn btn--outline btn--md" data-confirm-close>Cancel</button>
+        <button type="button" id="admin-confirm-yes" class="btn btn--primary btn--md">Delete</button>
+      </footer>
+    </div>
+  </div>
+
   <script src="js/config.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/pricing.js"></script>

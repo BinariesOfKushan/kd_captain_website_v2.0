@@ -1,3 +1,5 @@
+const { withCache } = require("./_cache");
+
 const DEFAULT_CARDS = [
   { key: "monthly", title: "Monthly Plan", price: 6500, duration: "30 Days", description: "Maximum savings for long-term riders.", features: ["Best monthly rate", "Priority booking", "Dedicated support"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 1 },
   { key: "weekly", title: "Weekly Plan", price: 2500, duration: "7 Days", description: "Best for regular commuters.", features: ["Flexible pickup", "Helmet included", "Roadside assist"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 2 },
@@ -140,9 +142,9 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
     try {
-      const data = await fetchLivePricing();
+      const data = await withCache("pricing", 60 * 1000, fetchLivePricing);
       logApi("GET /api/pricing success", { cards: data.cards.length });
       return res.status(200).json(data);
     } catch (e) {
