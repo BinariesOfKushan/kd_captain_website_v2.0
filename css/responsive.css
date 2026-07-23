@@ -1,18 +1,27 @@
 @media (max-width: 1024px) {
-  .hero { padding-top: 10em; margin-top: -6em; }
-  .page-hero { padding-top: 10em; margin-top: -6em; padding-bottom: 3rem; }
-  .page-hero__inner { grid-template-columns: 1fr; gap: 1.5rem; }
+  :root {
+    --section-pad: 3rem 0;
+  }
+
+  .hero { padding-top: 5.5rem; margin-top: -3rem; }
+  .page-hero { padding-top: 5.5rem; margin-top: -3rem; padding-bottom: 2rem; }
+  .page-hero__inner { grid-template-columns: 1fr; gap: 1.25rem; }
   .page-hero__content { padding-right: 0; text-align: center; }
-  .page-hero__visual { min-height: 200px; max-width: 420px; margin-inline: auto; }
-  .page-hero__illustration { max-width: 380px; }
+  .page-hero__visual { min-height: auto; max-width: 380px; margin-inline: auto; }
+  .page-hero__illustration { max-width: 340px; max-height: 240px; }
   .page-hero__ring--1 { width: 80px; height: 80px; top: 8%; right: 4%; }
   .page-hero__ring--2 { width: 56px; height: 56px; }
-  .page-hero__blob--1 { width: 200px; height: 200px; }
-  .hero__grid { grid-template-columns: 1fr; }
+  .page-hero__blob--1 { width: 180px; height: 180px; }
+  .hero__grid { grid-template-columns: 1fr; gap: 1.25rem; }
   .hero__content { padding-right: 0; text-align: center; }
   .hero__text { margin-inline: auto; }
   .hero__actions { justify-content: center; }
-  .hero__visual { max-width: 420px; margin-inline: auto; }
+  .hero__visual {
+    max-width: min(480px, 92vw);
+    margin-inline: auto;
+    justify-self: center;
+  }
+  .fleet-grid[data-fleet-mode="teaser"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .booking-bar__form { grid-template-columns: 1fr 1fr; }
   .booking-bar__form .btn--lg { grid-column: 1 / -1; }
   .features-grid { grid-template-columns: repeat(2, 1fr); }
@@ -22,16 +31,18 @@
   .why-choose-grid { grid-template-columns: repeat(2, 1fr); }
   .pricing-perks { grid-template-columns: repeat(2, 1fr); }
   .contact-action-cards { grid-template-columns: repeat(2, 1fr); }
-  .site-footer__grid--3 { grid-template-columns: repeat(2, 1fr); }
+  .site-footer__grid--3 { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
   .site-footer__grid--3 .site-footer__col--about { grid-column: 1 / -1; }
   .faq-grid, .contact-grid, .split-grid { grid-template-columns: 1fr; }
-  .faq-visual { order: -1; max-width: 400px; margin-inline: auto; }
+  .faq-visual { order: -1; max-width: 360px; margin-inline: auto; }
   .site-footer__grid { grid-template-columns: repeat(2, 1fr); }
   .section-header--row { flex-direction: column; align-items: flex-start; }
+  .stats-section { padding: 2rem 0 2.5rem; }
+  .cta-banner { padding: 2.5rem 0; }
 }
 
 @media (max-width: 767px) {
-  :root { --section-pad: 3.5rem 0; }
+  :root { --section-pad: 2.75rem 0; }
 
   .site-nav {
     position: fixed;
@@ -49,11 +60,11 @@
   }
 
   .site-nav.is-open { transform: translateX(0); }
-  .site-nav__link { width: 100%; padding: 0.85rem 0; border-bottom: 1px solid var(--color-border); }
+  .site-nav__link { width: 100%; padding: 0.85rem 0; border-bottom: 1px solid var(--color-border); min-height: 44px; display: flex; align-items: center; }
   .site-header__cta { display: none; }
-  .nav-toggle { display: flex; z-index: 999; }
+  .nav-toggle { display: flex; z-index: 999; min-width: 44px; min-height: 44px; }
   .site-logo img { max-width: 155px; height: auto; }
-  .site-footer__logo img { max-width: 175px; }
+  .site-footer__logo { max-width: 170px; }
 
   .nav-overlay {
     display: block;
@@ -68,18 +79,18 @@
 
   .nav-overlay.is-visible { opacity: 1; visibility: visible; }
 
-  .hero { margin-top: 0; padding-top: 2rem; }
-  .page-hero { margin-top: 0; padding-top: 2rem; padding-bottom: 2.5rem; }
-  .page-hero__inner { gap: 1.25rem; }
+  .hero { margin-top: 0; padding-top: 1.35rem; }
+  .page-hero { margin-top: 0; padding-top: 1.35rem; padding-bottom: 1.75rem; }
+  .page-hero__inner { gap: 1rem; }
   .page-hero__visual {
     display: flex;
-    min-height: 180px;
-    max-width: min(320px, 88vw);
-    margin-top: 0.5rem;
+    min-height: auto;
+    max-width: min(100%, 360px);
+    margin-top: 0.35rem;
   }
   .page-hero__illustration {
     max-width: 100%;
-    max-height: 220px;
+    max-height: 200px;
     width: 100%;
     height: auto;
     object-fit: contain;
@@ -92,70 +103,112 @@
 
   .hero__grid {
     grid-template-columns: 1fr;
+    padding-bottom: 0.75rem;
+    gap: 1rem;
   }
 
-  .hero__content {
-    text-align: center;
-  }
-
-  .hero__actions {
-    justify-content: center;
-  }
+  .hero__content { text-align: center; }
+  .hero__title { margin-bottom: 0.85rem; }
+  .hero__text { margin-bottom: 1rem; }
+  .hero__actions { justify-content: center; margin-bottom: 0.65rem; }
 
   .hero__visual {
     display: block;
-    max-width: min(280px, 75vw);
-    margin: 1.5rem auto 0;
+    max-width: min(100%, 360px);
+    margin: 0.35rem auto 0;
+    justify-self: center;
   }
 
-  .hero__deco {
-    width: 72px;
-    top: -5%;
-    right: 0;
-  }
-
-  .hero__visual-frame img {
-    max-height: 240px;
+  .hero__visual-frame img,
+  .hero__visual-main {
+    width: 100%;
+    height: auto;
+    max-height: min(240px, 58vw);
+    object-fit: contain;
+    aspect-ratio: 520 / 400;
   }
 
   .fab {
     right: 1rem;
-    bottom: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     padding: 0.75rem 1rem;
+    min-height: 44px;
   }
 
-  .fab__text {
-    font-size: 13px;
-  }
+  .fab__text { font-size: 13px; }
 
-  body.has-fab {
-    padding-bottom: 4.5rem;
-  }
-
-  .booking-bar { margin-bottom: 0; padding: 1.25rem; }
+  .booking-bar { margin-bottom: 0; padding: 1rem; }
   .booking-bar__form { grid-template-columns: 1fr; }
+  .stats-section { padding: 1.75rem 0 2rem; }
+  .section-header { margin-bottom: 1.5rem; }
   .features-grid, .steps-grid, .steps-grid--3, .fleet-grid, .pricing-grid, .pricing-grid--4, .testimonials-grid, .areas-grid, .stats-grid, .stats-grid--3, .stats-grid--4, .why-choose-grid { grid-template-columns: 1fr; }
-  .fleet-grid[data-fleet-mode="teaser"] { grid-template-columns: 1fr; }
-  .pricing-perks { grid-template-columns: 1fr; padding: 1.25rem; }
+  .fleet-grid[data-fleet-mode="teaser"] { grid-template-columns: 1fr; gap: 1rem; }
+  .fleet-cta-card {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 1.15rem;
+    margin-top: 1rem;
+  }
+
+  .fleet-cta-card__icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .fleet-cta-card__icon img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .fleet-cta-card__text {
+    margin-bottom: 0.75rem;
+  }
+
+  .fleet-cta-card__action {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .pricing-perks { grid-template-columns: 1fr; padding: 1rem; margin-top: 1.25rem; }
   .contact-action-cards { grid-template-columns: 1fr; }
+  .site-footer { padding-top: 1.75rem; }
   .site-footer__grid--5 { grid-template-columns: 1fr; }
   .site-footer__grid--3 {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 1.25rem;
     text-align: left;
+    padding-bottom: 1rem;
   }
+  .site-footer__grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  .site-footer__bottom { flex-direction: column; text-align: center; padding: 0.75rem 0 0.85rem; }
   .contact-form__grid { grid-template-columns: 1fr; }
-  .site-footer__grid { grid-template-columns: 1fr; }
-  .site-footer__bottom { flex-direction: column; text-align: center; }
   .section-header--row .btn { width: 100%; }
+  .cta-banner { padding: 2.25rem 0; }
+  .why-choose-card { padding: 1.25rem 1rem; }
+  .fleet-card { padding: 1rem; }
+  .fleet-card__image { height: 118px; }
+  .fleet-card__image img { width: 120px; height: 90px; }
 }
 
 @media (max-width: 480px) {
+  :root { --section-pad: 2.5rem 0; }
+
   .hero__actions { flex-direction: column; }
-  .hero__actions .btn { width: 100%; }
+  .hero__actions .btn { width: 100%; min-height: 44px; }
+  .hero__visual { max-width: 100%; }
+  .hero__visual-frame img,
+  .hero__visual-main { max-height: 200px; }
   .admin-main { padding: 1.25rem 1rem 2rem; }
   .admin-enquiries-toolbar { grid-template-columns: 1fr; }
   .admin-table-wrap { margin-inline: -0.25rem; }
-  .contact-form .btn { width: 100%; }
+  .contact-form .btn { width: 100%; min-height: 44px; }
   .site-logo { max-width: min(210px, 58vw); }
+  .site-footer__title { margin-bottom: 0.5rem; }
+}
+
+@media (min-width: 1025px) {
+  .fleet-grid[data-fleet-mode="teaser"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

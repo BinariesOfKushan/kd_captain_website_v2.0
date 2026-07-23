@@ -19,7 +19,13 @@
       borderColor: "#0A2A6620",
       logoUrl: "assets/logos/kd-captain-emblem.svg",
       logoLightUrl: "assets/logos/kd-captain-emblem-light.svg",
-      faviconUrl: "assets/logos/favicon.svg"
+      faviconUrl: "assets/logos/favicon.svg",
+      heroHomeUrl: "assets/images/heroes/hero-home.svg",
+      heroPricingUrl: "assets/images/heroes/hero-pricing-ev.svg",
+      heroFleetUrl: "assets/images/heroes/hero-fleet.svg",
+      heroContactUrl: "assets/images/heroes/hero-contact.svg",
+      heroAboutUrl: "assets/images/heroes/hero-about.svg",
+      heroFaqUrl: "assets/images/heroes/hero-faq.svg"
     },
     theme2: {
       activeTheme: "theme2",
@@ -36,8 +42,23 @@
       borderColor: "#7B7E9929",
       logoUrl: "assets/logos/kd-captain-emblem-theme2.svg",
       logoLightUrl: "assets/logos/kd-captain-emblem-light-theme2.svg",
-      faviconUrl: "assets/logos/favicon-theme2.svg"
+      faviconUrl: "assets/logos/favicon-theme2.svg",
+      heroHomeUrl: "assets/images/heroes/hero-home-theme2.svg",
+      heroPricingUrl: "assets/images/heroes/hero-pricing-ev-theme2.svg",
+      heroFleetUrl: "assets/images/heroes/hero-fleet-theme2.svg",
+      heroContactUrl: "assets/images/heroes/hero-contact-theme2.svg",
+      heroAboutUrl: "assets/images/heroes/hero-about-theme2.svg",
+      heroFaqUrl: "assets/images/heroes/hero-faq-theme2.svg"
     }
+  };
+
+  var HERO_ATTR_MAP = {
+    home: "heroHomeUrl",
+    pricing: "heroPricingUrl",
+    fleet: "heroFleetUrl",
+    contact: "heroContactUrl",
+    about: "heroAboutUrl",
+    faq: "heroFaqUrl"
   };
 
   function normalizeHex(value) {
@@ -85,14 +106,35 @@
 
     var favicon = document.querySelector('link[rel="icon"]');
     if (favicon && settings.faviconUrl) favicon.href = settings.faviconUrl;
+
+    document.querySelectorAll("[data-theme-logo]").forEach(function (img) {
+      if (settings.logoUrl) img.src = settings.logoUrl;
+    });
+
+    document.querySelectorAll("[data-theme-hero]").forEach(function (img) {
+      var slot = img.getAttribute("data-theme-hero");
+      var key = HERO_ATTR_MAP[slot];
+      if (key && settings[key]) img.src = settings[key];
+    });
   }
+
+  var bootSettings = null;
 
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
       var stored = parsed && parsed.settings ? parsed.settings : null;
-      if (stored) applyBoot(resolveSettings(stored));
+      if (stored) bootSettings = resolveSettings(stored);
     }
   } catch (e) { /* ignore */ }
+
+  if (bootSettings) {
+    applyBoot(bootSettings);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        applyBoot(bootSettings);
+      });
+    }
+  }
 })();

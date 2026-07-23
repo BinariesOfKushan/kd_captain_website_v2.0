@@ -20,7 +20,7 @@
       logoLightUrl: "assets/logos/kd-captain-emblem-light.svg",
       faviconUrl: "assets/logos/favicon.svg",
       ogImageUrl: "assets/logos/og-image.svg",
-      heroHomeUrl: "assets/logos/og-image.svg",
+      heroHomeUrl: "assets/images/heroes/hero-home.svg",
       heroPricingUrl: "assets/images/heroes/hero-pricing-ev.svg",
       heroFleetUrl: "assets/images/heroes/hero-fleet.svg",
       heroContactUrl: "assets/images/heroes/hero-contact.svg",

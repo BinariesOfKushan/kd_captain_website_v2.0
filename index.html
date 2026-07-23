@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" href="assets/logos/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/images/heroes/hero-home.svg" fetchpriority="high">
   <link rel="apple-touch-icon" href="assets/logos/favicon.svg">
   <script type="application/ld+json">
   {
@@ -93,9 +94,8 @@
             </div>
           </div>
           <div class="hero__visual">
-            <svg class="hero__deco motion-item" data-animation="rotateIn" data-animate-on-load viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#FF5A0A" stroke-width="3" stroke-dasharray="8 8"/></svg>
             <div class="hero__visual-frame">
-              <img class="hero__visual-main motion-item" data-animation="zoomIn" data-animate-on-load data-theme-hero="home" src="assets/logos/og-image.svg" alt="Electric scooty for urban commuting in Kolkata" width="400" height="480" fetchpriority="high">
+              <img class="hero__visual-main" data-theme-hero="home" src="assets/images/heroes/hero-home.svg" alt="Rent an electric scooter in Kolkata — KD Captain EV rental" width="520" height="400" fetchpriority="high" decoding="async">
             </div>
           </div>
         </div>
@@ -218,15 +218,25 @@
 
     <section id="fleet" class="section section--white">
       <div class="container">
-        <header class="section-header section-header--row motion-item" data-animation="fadeIn">
-          <div>
-            <p class="section-label">Our fleet</p>
-            <h2 class="section-title">Electric &amp; petrol scooties</h2>
-          </div>
-          <a href="fleet.html" class="btn btn--outline btn--sm">All vehicles <span class="btn__icon"><img src="assets/icons/icon-arrow-right.svg" alt="" width="16" height="16"></span></a>
+        <header class="section-header motion-item" data-animation="fadeIn">
+          <p class="section-label">Our fleet</p>
+          <h2 class="section-title">Electric &amp; petrol scooties</h2>
+          <p class="section-desc">Well-maintained electric and petrol scooters for every trip across Kolkata.</p>
         </header>
-        <div class="fleet-grid" data-fleet-cards data-fleet-mode="teaser" data-fleet-limit="3" aria-live="polite">
-          <p class="fleet-grid__loading">Loading fleet…</p>
+        <div class="fleet-showcase">
+          <div class="fleet-grid" data-fleet-cards data-fleet-mode="teaser" data-fleet-limit="4" aria-live="polite">
+            <p class="fleet-grid__loading">Loading fleet…</p>
+          </div>
+          <a href="fleet.html" class="fleet-cta-card motion-item" data-animation="fadeInUp" aria-label="View all available vehicles on the fleet page">
+            <div class="fleet-cta-card__icon" aria-hidden="true">
+              <img src="assets/icons/feature-fleet.svg" data-theme-icon="feature-fleet.svg" alt="" width="44" height="44">
+            </div>
+            <div class="fleet-cta-card__content">
+              <h3 class="fleet-cta-card__title">Explore Our Fleet</h3>
+              <p class="fleet-cta-card__text">Browse all available electric and petrol scooters for daily, weekly and monthly rentals.</p>
+              <span class="fleet-cta-card__action">View All Vehicles</span>
+            </div>
+          </a>
         </div>
       </div>
     </section>

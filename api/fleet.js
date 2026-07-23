@@ -21,7 +21,7 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
     const adminKey = getAdminKey(req);
     let isAdmin = false;
 
@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
     const cacheKey = isAdmin ? "fleet-admin" : "fleet-public";
 
     try {
-      const data = await withCache(cacheKey, 60 * 1000, function () {
+      const data = await withCache(cacheKey, 120 * 1000, function () {
         return appsScriptRequest("GET", null, query);
       });
       const items = Array.isArray(data.items) ? data.items : DEFAULT_FLEET;

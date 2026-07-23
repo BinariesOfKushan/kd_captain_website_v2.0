@@ -2,7 +2,7 @@ const { DEFAULT_SETTINGS, logApi, appsScriptRequest, verifyAdmin } = require("./
 const { withCache } = require("./_cache");
 
 const FALLBACK = { settings: DEFAULT_SETTINGS, source: "default" };
-const CACHE_TTL = 60 * 1000;
+const CACHE_TTL = 120 * 1000;
 
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
     try {
       const data = await withCache("settings", CACHE_TTL, function () {
         return appsScriptRequest("GET", null, { action: "settings", t: Date.now() });

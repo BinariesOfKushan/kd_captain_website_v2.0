@@ -39,7 +39,7 @@
       return;
     }
     if (pageReady && pendingInitial <= 0) {
-      window.setTimeout(hidePageLoader, 120);
+      window.setTimeout(hidePageLoader, 60);
     }
   }
 

@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none" aria-hidden="true">
   <defs>
-    <linearGradient id="sky2" x1="0" y1="0" x2="480" y2="200">
+    <linearGradient id="pricingEvSky2" x1="0" y1="0" x2="480" y2="200">
       <stop offset="0%" stop-color="#FAFAFB"/>
       <stop offset="100%" stop-color="#26273C" stop-opacity="0.06"/>
     </linearGradient>
-    <linearGradient id="road2" x1="0" y1="260" x2="480" y2="360">
+    <linearGradient id="pricingEvRoad2" x1="0" y1="260" x2="480" y2="360">
       <stop offset="0%" stop-color="#ECECF0"/>
       <stop offset="100%" stop-color="#D8D9E0"/>
     </linearGradient>
   </defs>
-  <rect width="480" height="360" fill="url(#sky2)" rx="20"/>
+  <rect width="480" height="360" fill="url(#pricingEvSky2)" rx="20"/>
   <path d="M0 248 L40 220 L80 232 L120 210 L160 225 L200 205 L240 218 L280 200 L320 215 L360 198 L400 210 L440 195 L480 205 L480 360 L0 360 Z" fill="#26273C" fill-opacity="0.08"/>
-  <rect y="268" width="480" height="92" fill="url(#road2)"/>
+  <rect y="268" width="480" height="92" fill="url(#pricingEvRoad2)"/>
   <path d="M0 290 H480" stroke="#94A3B8" stroke-width="2" stroke-dasharray="14 10" opacity="0.45"/>
   <g transform="translate(56 72)">
     <rect x="0" y="48" width="88" height="112" rx="12" fill="#fff" stroke="#26273C" stroke-width="2"/>

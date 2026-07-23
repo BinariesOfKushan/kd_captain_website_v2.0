@@ -41,7 +41,7 @@
     return (
       '<article class="fleet-card motion-item" data-animation="fadeInUp">' +
         badge +
-        '<div class="fleet-card__image"><img src="' + escapeHtml(imageUrl) + '" alt="' + escapeHtml(item.name) + '" width="200" height="200" loading="lazy"></div>' +
+        '<div class="fleet-card__image"><img src="' + escapeHtml(imageUrl) + '" alt="' + escapeHtml(item.name) + '" width="140" height="105" loading="lazy" decoding="async"></div>' +
         '<div class="fleet-card__header"><h3 class="fleet-card__name">' + escapeHtml(item.name) + '</h3><p class="fleet-card__price">From ₹' + formatINR(item.dailyPrice) + "/day</p></div>" +
         '<div class="fleet-card__divider"></div>' +
         (item.description ? '<p class="fleet-card__usage">' + escapeHtml(item.description) + "</p>" : "") +
@@ -62,7 +62,7 @@
     var limit = Number(container.getAttribute("data-fleet-limit") || 0);
 
     if (mode === "teaser") {
-      var teaserItems = items.slice(0, limit || 3);
+      var teaserItems = items.slice(0, limit || 4);
       container.innerHTML = teaserItems.map(function (item) {
         return renderFleetCard(item, { showSpecs: false });
       }).join("");

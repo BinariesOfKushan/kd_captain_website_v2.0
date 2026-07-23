@@ -142,9 +142,9 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
     try {
-      const data = await withCache("pricing", 60 * 1000, fetchLivePricing);
+      const data = await withCache("pricing", 120 * 1000, fetchLivePricing);
       logApi("GET /api/pricing success", { cards: data.cards.length });
       return res.status(200).json(data);
     } catch (e) {
