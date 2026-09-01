@@ -2,9 +2,9 @@
   "use strict";
 
   var DEFAULT_CARDS = [
-    { key: "monthly", title: "Monthly Plan", price: 6500, duration: "30 Days", description: "Maximum savings for long-term riders.", features: ["Best monthly rate", "Priority booking", "Dedicated support"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 1 },
-    { key: "weekly", title: "Weekly Plan", price: 2500, duration: "7 Days", description: "Best for regular commuters.", features: ["Flexible pickup", "Helmet included", "Roadside assist"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 2 },
-    { key: "daily", title: "Daily Rental", price: 299, duration: "1 Day", description: "Most popular — full-day access across Kolkata.", features: ["Electric or petrol", "Free hub swap", "Priority support"], buttonText: "Book Now", buttonLink: "contact.html", featured: true, active: true, sortOrder: 3 },
+    { key: "monthly", title: "Monthly Plan", price: 6900, duration: "30 Days", description: "Maximum savings for long-term riders.", features: ["Best monthly rate", "Priority booking", "Dedicated support"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 1 },
+    { key: "weekly", title: "Weekly Plan", price: 1610, duration: "7 Days", description: "Best for regular commuters.", features: ["Flexible pickup", "Helmet included", "Roadside assist"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 2 },
+    { key: "daily", title: "Daily Rental", price: 239, duration: "1 Day", description: "Most popular — full-day access across Kolkata.", features: ["Electric or petrol", "Free hub swap", "Priority support"], buttonText: "Book Now", buttonLink: "contact.html", featured: true, active: true, sortOrder: 3 },
     { key: "shortRide", title: "Quick Ride", price: 150, duration: "2 Hours", description: "Quick errands and short hops.", features: ["Any available scooty", "Helmet included", "Easy pickup"], buttonText: "Book Now", buttonLink: "contact.html", featured: false, active: true, sortOrder: 4 }
   ];
 
